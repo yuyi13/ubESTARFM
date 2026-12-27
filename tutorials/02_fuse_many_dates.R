@@ -1,60 +1,72 @@
 #!/usr/bin/env Rscript
-# Script: batch_targets.R
-# Objective: Demonstrate R batch prediction after one reference-pair training.
-# Author: Yi Yu
+# Script: 02_fuse_many_dates.R
+# Objective: Tutorial 2: train once, predict several target dates, and reuse a saved model.
+# Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-06-21
-# Inputs: Bundled GeoTIFFs under inst/extdata and --output-dir.
-# Outputs: Two fused GeoTIFFs and one reusable RDS model.
-# Usage: Rscript examples/R/batch_targets.R --output-dir examples/outputs
-# Dependencies: R package ubestarfm.
-
-args <- commandArgs(trailingOnly = TRUE)
-output_index <- match("--output-dir", args)
-if (is.na(output_index) || output_index == length(args)) {
-  stop("--output-dir must be followed by a directory.", call. = FALSE)
-}
-output_directory <- normalizePath(
-  args[output_index + 1L],
-  mustWork = TRUE
-)
-quick <- "--quick" %in% args
-window_radius <- if (quick) 2L else 25L
-
-file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
-script_path <- normalizePath(sub("^--file=", "", file_arg[1L]), mustWork = TRUE)
-root <- normalizePath(file.path(dirname(script_path), "..", ".."), mustWork = TRUE)
-data_directory <- file.path(root, "inst", "extdata")
+# Last updated: 2026-12-27
+# Inputs: The five example images of the package.
+# Outputs: Three fused GeoTIFFs and 02_model.rds in the output folder.
+# Usage: Rscript tutorials/02_fuse_many_dates.R [--output-dir DIR] [--workers N] [--quick]
+# Dependencies: R packages terra and ubestarfm.
 
 library(ubestarfm)
 
-model <- ubestarfm_train(
-  fine_1 = file.path(data_directory, "Landsat_LST_cloudrm_20160205.tif"),
-  fine_2 = file.path(data_directory, "Landsat_LST_cloudrm_20160308.tif"),
-  coarse_1 = file.path(data_directory, "MOD11A1_LST_cloudrm_20160205.tif"),
-  coarse_2 = file.path(data_directory, "MOD11A1_LST_cloudrm_20160308.tif"),
-  window_radius = window_radius,
-  patch_size = 200L,
-  workers = 4L
-)
-target <- file.path(data_directory, "MOD11A1_LST_cloudrm_20160218.tif")
-predictions <- ubestarfm_predict_batch(
-  model,
-  list(target, target),
-  output_paths = file.path(
-    output_directory,
-    c("r_batch_20160218_a.tif", "r_batch_20160218_b.tif")
-  ),
-  overwrite = TRUE,
-  workers = 4L
-)
-ubestarfm_save_model(
-  model,
-  file.path(output_directory, "r_reference_pair_model.rds")
-)
-invisible(predictions)
+file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+script_path <- gsub("~+~", " ", sub("^--file=", "", file_arg[1L]), fixed = TRUE)
+source(file.path(dirname(normalizePath(script_path)), "tutorial_arguments.R"))
+args <- tutorial_arguments()
+images <- ubestarfm_example_data()
 
-message(
-  "The bundled repository contains one target date, so this tutorial repeats ",
-  "20160218 to demonstrate that a batch reuses one trained model."
+# Step 1: train once. The search for similar pixels depends only on the
+# training dates, so one model serves every target date between them.
+model <- ubestarfm_train(
+  images$fine_1,
+  images$fine_2,
+  images$coarse_1,
+  images$coarse_2,
+  window_radius = if (args$quick) 3L else 25L,
+  workers = args$workers
 )
+print(model)
+
+# Step 2: predict a batch of dates. The example holds three coarse images:
+# the two training dates and the date between them.
+dates <- c("20160205" = "coarse_1", "20160218" = "coarse_target", "20160308" = "coarse_2")
+fused <- ubestarfm_predict_batch(
+  model,
+  images[dates],
+  value_range = c(250, 350),
+  output_paths = file.path(args$output_dir, paste0("02_fused_", names(dates), ".tif")),
+  overwrite = TRUE,
+  workers = args$workers
+)
+
+# On a training date the fused image is the fine image of that date after
+# the local bias correction: the detail of the fine image at the level of
+# the coarse image.
+for (index in seq_along(dates)) {
+  coarse <- terra::rast(images[[dates[[index]]]])
+  cat(sprintf(
+    "%s: fused mean %.2f K, coarse mean %.2f K\n",
+    names(dates)[index],
+    mean(terra::values(fused[[index]], mat = FALSE), na.rm = TRUE),
+    mean(terra::values(coarse, mat = FALSE), na.rm = TRUE)
+  ))
+}
+
+# Step 3: save the model and predict in a later session.
+model_path <- file.path(args$output_dir, "02_model.rds")
+ubestarfm_save_model(model, model_path)
+reloaded <- ubestarfm_load_model(model_path)
+again <- ubestarfm_predict(
+  reloaded,
+  images$coarse_target,
+  value_range = c(250, 350),
+  workers = args$workers
+)
+same <- identical(terra::values(again), terra::values(fused[[2L]]))
+cat(sprintf(
+  "Saved model: %.0f MB; same prediction after loading: %s\n",
+  file.size(model_path) / 1e6,
+  same
+))

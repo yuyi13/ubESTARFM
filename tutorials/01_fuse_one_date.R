@@ -1,47 +1,48 @@
 #!/usr/bin/env Rscript
-# Script: single_target.R
-# Objective: Demonstrate one R ubESTARFM prediction from a reusable model.
-# Author: Yi Yu
+# Script: 01_fuse_one_date.R
+# Objective: Tutorial 1: train ubESTARFM on two dates and predict the fine image of one target date.
+# Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-06-21
-# Inputs: Bundled GeoTIFFs under inst/extdata and --output-dir.
-# Outputs: One fused GeoTIFF.
-# Usage: Rscript examples/R/single_target.R --output-dir examples/outputs
-# Dependencies: R package ubestarfm.
-
-args <- commandArgs(trailingOnly = TRUE)
-output_index <- match("--output-dir", args)
-if (is.na(output_index) || output_index == length(args)) {
-  stop("--output-dir must be followed by a directory.", call. = FALSE)
-}
-output_directory <- normalizePath(
-  args[output_index + 1L],
-  mustWork = TRUE
-)
-quick <- "--quick" %in% args
-window_radius <- if (quick) 2L else 25L
-
-file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
-script_path <- normalizePath(sub("^--file=", "", file_arg[1L]), mustWork = TRUE)
-root <- normalizePath(file.path(dirname(script_path), "..", ".."), mustWork = TRUE)
-data_directory <- file.path(root, "inst", "extdata")
+# Last updated: 2026-12-27
+# Inputs: The five example images of the package.
+# Outputs: 01_fused_20160218.tif in the output folder.
+# Usage: Rscript tutorials/01_fuse_one_date.R [--output-dir DIR] [--workers N] [--quick]
+# Dependencies: R packages terra and ubestarfm.
 
 library(ubestarfm)
 
+file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+script_path <- gsub("~+~", " ", sub("^--file=", "", file_arg[1L]), fixed = TRUE)
+source(file.path(dirname(normalizePath(script_path)), "tutorial_arguments.R"))
+args <- tutorial_arguments()
+
+# Landsat (fine) and MODIS (coarse) land surface temperature on 5 February
+# and 8 March 2016, and MODIS on the target date, 18 February 2016.
+images <- ubestarfm_example_data()
+
+# Step 1: train on the two dates that have a fine and a coarse image.
 model <- ubestarfm_train(
-  fine_1 = file.path(data_directory, "Landsat_LST_cloudrm_20160205.tif"),
-  fine_2 = file.path(data_directory, "Landsat_LST_cloudrm_20160308.tif"),
-  coarse_1 = file.path(data_directory, "MOD11A1_LST_cloudrm_20160205.tif"),
-  coarse_2 = file.path(data_directory, "MOD11A1_LST_cloudrm_20160308.tif"),
-  window_radius = window_radius,
-  patch_size = 200L,
-  workers = 4L
+  images$fine_1,
+  images$fine_2,
+  images$coarse_1,
+  images$coarse_2,
+  window_radius = if (args$quick) 3L else 25L,
+  workers = args$workers
 )
-prediction <- ubestarfm_predict(
+
+# Step 2: predict the fine image of the target date. value_range is the
+# plausible range of the variable, here kelvin.
+fused <- ubestarfm_predict(
   model,
-  file.path(data_directory, "MOD11A1_LST_cloudrm_20160218.tif"),
-  output_path = file.path(output_directory, "r_single_20160218.tif"),
+  images$coarse_target,
+  value_range = c(250, 350),
+  output_path = file.path(args$output_dir, "01_fused_20160218.tif"),
   overwrite = TRUE,
-  workers = 4L
+  workers = args$workers
 )
-invisible(prediction)
+
+coarse_values <- terra::values(terra::rast(images$coarse_target), mat = FALSE)
+fused_values  <- terra::values(fused, mat = FALSE)
+cat(sprintf("Fused image: %d x %d pixels\n", terra::nrow(fused), terra::ncol(fused)))
+cat(sprintf("Mean of the coarse image: %.2f K\n", mean(coarse_values, na.rm = TRUE)))
+cat(sprintf("Mean of the fused image:  %.2f K\n", mean(fused_values, na.rm = TRUE)))
