@@ -37,7 +37,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Yi Yu \email{yi.yu1@sydney.edu.au} (\href{https://orcid.org/0000-0002-1140-2713}{ORCID})
+\strong{Maintainer}: Yi Yu \email{yi.yu.phd@gmail.com} (\href{https://orcid.org/0000-0002-1140-2713}{ORCID})
 
 }
 \keyword{internal}
