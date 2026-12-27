@@ -51,7 +51,8 @@ def test_r_workflow_checks_the_package_in_its_folder_and_the_published_files() -
     assert "R CMD build r" in text
     assert "R CMD check --no-manual --as-cran ubestarfm_*.tar.gz" in text
     # R CMD check ends without an error status on a warning; the workflow stops on one.
-    assert "*ERROR*|*WARNING*) exit 1" in text
+    assert "grep -E '^Status:' ubestarfm.Rcheck/00check.log" in text
+    assert '""|*ERROR*|*WARNING*) exit 1' in text
     assert "sha256sum -c legacy/SHA256SUMS" in text
     assert '"legacy", "scripts", "tutorials", "benchmarks"' in text
 

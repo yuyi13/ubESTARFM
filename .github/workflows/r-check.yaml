@@ -23,7 +23,8 @@ jobs:
           - {os: windows-latest, r: release}
     env:
       # CRAN allows a package two threads at once. An example or a test whose
-      # processor time exceeds 2.5 times its elapsed time is reported.
+      # processor time exceeds 2.5 times its elapsed time gives a note in the
+      # log; tests/layout/test_r_cran_rules.py is the guard that fails.
       _R_CHECK_EXAMPLE_TIMING_CPU_TO_ELAPSED_THRESHOLD_: "2.5"
       _R_CHECK_TEST_TIMING_CPU_TO_ELAPSED_THRESHOLD_: "2.5"
     steps:
@@ -62,10 +63,10 @@ jobs:
         run: |
           R CMD build r
           R CMD check --no-manual --as-cran ubestarfm_*.tar.gz
-          status=$(tail -n 1 ubestarfm.Rcheck/00check.log)
+          status=$(grep -E '^Status:' ubestarfm.Rcheck/00check.log | tail -n 1)
           echo "${status}"
           case "${status}" in
-            *ERROR*|*WARNING*) exit 1 ;;
+            ""|*ERROR*|*WARNING*) exit 1 ;;
           esac
 
       # An annotation can be read without opening the log of the job.
