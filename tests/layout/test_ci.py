@@ -1,12 +1,12 @@
 """
 Script: test_ci.py
-Objective: Verify CI coverage for R, Python, cross-language, and archival checks.
-Author: Yi Yu
+Objective: Check that the CI workflows cover both packages, their agreement, the wheels and the published files.
+Author: Yi Yu (with assistance from Claude)
 Created: 2026-06-21
-Last updated: 2026-06-21
-Inputs: GitHub Actions workflow YAML files.
-Outputs: Pytest assertions for required CI jobs and version matrices.
-Usage: python3 -m pytest tests/layout/test_ci.py -v
+Last updated: 2026-12-27
+Inputs: The GitHub Actions workflow files.
+Outputs: Pytest assertions.
+Usage: python -m pytest tests/layout/test_ci.py -v
 Dependencies: Python standard library and pytest.
 """
 
@@ -14,35 +14,63 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 
+def read(name: str) -> str:
+    return (WORKFLOWS / name).read_text()
+
+
 def test_required_workflows_exist() -> None:
-    assert (WORKFLOWS / "r-check.yaml").exists()
-    assert (WORKFLOWS / "python-test.yaml").exists()
-    assert (WORKFLOWS / "cross-language.yaml").exists()
+    for name in ("python-test.yaml", "r-check.yaml", "cross-language.yaml", "wheels.yaml"):
+        assert (WORKFLOWS / name).exists(), name
 
 
-def test_r_workflow_covers_package_and_archive() -> None:
-    text = (WORKFLOWS / "r-check.yaml").read_text()
-    assert "r-version: release" in text
-    assert "R CMD check" in text
-    assert "ubestarfm_*.tar.gz" in text
-    assert "ubESTARFM_*.tar.gz" not in text
-    assert "sha256sum -c" in text
-    assert "list.files(\"legacy\"" in text
-
-
-def test_python_workflow_covers_supported_versions_and_archive() -> None:
-    text = (WORKFLOWS / "python-test.yaml").read_text()
-    assert '"3.12"' in text
-    assert '"3.13"' in text
+def test_python_workflow_builds_tests_and_checks_the_copies() -> None:
+    text = read("python-test.yaml")
+    assert '"3.10"' in text and '"3.14"' in text
+    assert "pip install -e" in text
     assert "ruff check" in text
+    assert "r/sync_kernel.py --check" in text
+    assert "pytest tests" in text
     assert "py_compile" in text
 
 
-def test_cross_language_workflow_runs_shared_acceptance() -> None:
-    text = (WORKFLOWS / "cross-language.yaml").read_text()
-    assert "test_cross_language.py" in text
+def test_r_workflow_checks_the_package_in_its_folder_and_the_published_files() -> None:
+    text = read("r-check.yaml")
+    assert "r-version: release" in text
+    assert "R CMD build r" in text
+    assert "R CMD check" in text and "ubestarfm_*.tar.gz" in text
+    assert "sha256sum -c legacy/SHA256SUMS" in text
+    assert '"legacy", "scripts", "tutorials", "benchmarks"' in text
+
+
+def test_cross_language_workflow_installs_both_packages() -> None:
+    text = read("cross-language.yaml")
+    assert "R CMD INSTALL r" in text
+    assert "pip install -e" in text
+    assert "tests/cross_language" in text and "tests/tutorials" in text
+
+
+def test_wheel_workflow_checks_every_build() -> None:
+    text = read("wheels.yaml")
+    assert "pypa/cibuildwheel@" in text
+    assert "python -m build --sdist" in text
+    assert "tests/wheel_smoke.py" in text
+    project = (ROOT / "pyproject.toml").read_text()
+    assert "[tool.cibuildwheel]" in project
+    assert "tests/wheel_smoke.py" in project
+
+
+def test_wheel_workflow_publishes_by_hand_and_without_a_stored_secret() -> None:
+    text = read("wheels.yaml")
+    publish_jobs = text[text.index("  publish-testpypi:") :]
+    # Publishing needs a run that a person starts with a destination.
+    assert publish_jobs.count("github.event_name == 'workflow_dispatch'") == 2
+    assert "inputs.publish == 'testpypi'" in publish_jobs
+    assert "inputs.publish == 'pypi'" in publish_jobs
+    # Trusted publishing: an identity token of the run, and no password or token.
+    assert publish_jobs.count("id-token: write") == 2
+    assert "environment: pypi" in publish_jobs
+    assert "secrets." not in text and "password" not in text.replace("stored password", "")

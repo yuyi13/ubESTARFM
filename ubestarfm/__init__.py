@@ -1,19 +1,18 @@
 """
 Script: __init__.py
-Objective: Expose the maintained Python ubESTARFM public API.
-Author: Yi Yu
+Objective: Expose the public interface of the Python package ubestarfm.
+Author: Yi Yu (with assistance from Claude)
 Created: 2026-06-21
-Last updated: 2026-06-21
-Inputs: Python package modules.
-Outputs: Public package names and version metadata.
-Usage: Imported by the ubestarfm package.
-Dependencies: Python standard library.
+Last updated: 2026-12-27
+Inputs: The modules of the package.
+Outputs: The public names and the version.
+Usage: import ubestarfm
+Dependencies: numpy, rasterio and the compiled kernel ubestarfm._core.
 """
 
 from __future__ import annotations
 
-__version__ = "3.0.0.dev0"
-
+from ._version import __version__
 from .api import (
     fit_predict_batch,
     load_model,
@@ -22,12 +21,19 @@ from .api import (
     save_model,
     train,
 )
-from .io import RasterData, read_raster, validate_geometry
-from .model import UBESTARFMModel
+from .gapfill import fill_gaps
+from .io import RasterData, example_data, read_raster, validate_geometry, write_raster
+from .model import DEFAULT_OPTIONS, DEFAULT_PATCH_SIZE, METHODS, FusionModel
 
 __all__ = [
+    "DEFAULT_OPTIONS",
+    "DEFAULT_PATCH_SIZE",
+    "METHODS",
+    "FusionModel",
     "RasterData",
-    "UBESTARFMModel",
+    "__version__",
+    "example_data",
+    "fill_gaps",
     "fit_predict_batch",
     "load_model",
     "predict",
@@ -36,4 +42,5 @@ __all__ = [
     "save_model",
     "train",
     "validate_geometry",
+    "write_raster",
 ]

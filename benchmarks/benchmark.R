@@ -1,81 +1,92 @@
 #!/usr/bin/env Rscript
 # Script: benchmark.R
-# Objective: Benchmark modern R ubESTARFM training, prediction, and model memory.
-# Author: Yi Yu
+# Objective: Time training and prediction of the three methods in R on the example images.
+# Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-06-21
-# Inputs: Bundled GeoTIFFs and --output-dir.
-# Outputs: R benchmark JSON and Markdown reports.
-# Usage: Rscript benchmarks/benchmark.R --output-dir benchmarks/results
+# Last updated: 2026-12-27
+# Inputs: The five example images of the package.
+# Outputs: r_benchmark.csv and r_benchmark.md in the output folder.
+# Usage: Rscript benchmarks/benchmark.R [--output-dir DIR] [--workers N] [--repeats N]
 # Dependencies: R package ubestarfm.
-
-args <- commandArgs(trailingOnly = TRUE)
-output_index <- match("--output-dir", args)
-if (is.na(output_index) || output_index == length(args)) {
-  stop("--output-dir must be followed by a directory.", call. = FALSE)
-}
-output_directory <- args[output_index + 1L]
-dir.create(output_directory, recursive = TRUE, showWarnings = FALSE)
-
-file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
-script_path <- normalizePath(sub("^--file=", "", file_arg[1L]), mustWork = TRUE)
-root <- normalizePath(file.path(dirname(script_path), ".."), mustWork = TRUE)
-data_directory <- file.path(root, "inst", "extdata")
 
 library(ubestarfm)
 
-training <- system.time({
-  model <- ubestarfm_train(
-    file.path(data_directory, "Landsat_LST_cloudrm_20160205.tif"),
-    file.path(data_directory, "Landsat_LST_cloudrm_20160308.tif"),
-    file.path(data_directory, "MOD11A1_LST_cloudrm_20160205.tif"),
-    file.path(data_directory, "MOD11A1_LST_cloudrm_20160308.tif"),
-    workers = 4L
-  )
-})
-target <- file.path(data_directory, "MOD11A1_LST_cloudrm_20160218.tif")
-single <- system.time({
-  prediction <- ubestarfm_predict(model, target, workers = 4L)
-})
-batch <- system.time({
-  predictions <- ubestarfm_predict_batch(
-    model,
-    list(target, target),
-    workers = 4L
-  )
-})
-invisible(prediction)
-invisible(predictions)
+args <- commandArgs(trailingOnly = TRUE)
+value_of <- function(flag, default) {
+  index <- match(flag, args)
+  if (is.na(index) || index == length(args)) default else args[index + 1L]
+}
+file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+script_path <- gsub("~+~", " ", sub("^--file=", "", file_arg[1L]), fixed = TRUE)
+output_directory <- value_of(
+  "--output-dir",
+  file.path(dirname(normalizePath(script_path)), "results")
+)
+dir.create(output_directory, recursive = TRUE, showWarnings = FALSE)
+workers_requested <- as.integer(value_of("--workers", "4"))
+repeats <- as.integer(value_of("--repeats", "3"))
 
-metrics <- c(
-  training_seconds = unname(training["elapsed"]),
-  single_prediction_seconds = unname(single["elapsed"]),
-  two_target_batch_seconds = unname(batch["elapsed"]),
-  model_size_bytes = as.numeric(object.size(model))
+# Shortest of `repeats` run times in seconds.
+fastest <- function(expression_function) {
+  times <- vapply(
+    seq_len(repeats),
+    function(index) unname(system.time(expression_function())["elapsed"]),
+    numeric(1)
+  )
+  min(times)
+}
+
+images    <- ubestarfm_example_data()
+targets   <- images[c("coarse_1", "coarse_target", "coarse_2")]
+lst_range <- c(250, 350)
+train <- function(method, workers) {
+  ubestarfm_train(
+    images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+    method = method,
+    workers = workers
+  )
+}
+
+cases <- expand.grid(
+  workers = sort(unique(c(1L, workers_requested))),
+  method = c("ubestarfm", "estarfm", "starfm"),
+  stringsAsFactors = FALSE
 )
-json <- sprintf(
-  paste0(
-    "{\n",
-    "  \"training_seconds\": %.6f,\n",
-    "  \"single_prediction_seconds\": %.6f,\n",
-    "  \"two_target_batch_seconds\": %.6f,\n",
-    "  \"model_size_bytes\": %.0f\n",
-    "}\n"
-  ),
-  metrics[1L],
-  metrics[2L],
-  metrics[3L],
-  metrics[4L]
+results <- data.frame(
+  method              = cases$method,
+  workers             = cases$workers,
+  training_seconds    = NA_real_,
+  one_date_seconds    = NA_real_,
+  three_dates_seconds = NA_real_,
+  model_megabytes     = NA_real_
 )
-writeLines(json, file.path(output_directory, "r_benchmark.json"))
-writeLines(
-  c(
-    "# R benchmark",
-    "",
-    sprintf("- Training: %.3f seconds", metrics[1L]),
-    sprintf("- Warm single prediction: %.3f seconds", metrics[2L]),
-    sprintf("- Two-target batch: %.3f seconds", metrics[3L]),
-    sprintf("- Model size: %.2f MiB", metrics[4L] / 1024^2)
-  ),
-  file.path(output_directory, "r_benchmark.md")
+for (index in seq_len(nrow(results))) {
+  method  <- results$method[index]
+  workers <- results$workers[index]
+  model   <- train(method, workers)
+  results$training_seconds[index] <- fastest(function() train(method, workers))
+  results$one_date_seconds[index] <- fastest(function() {
+    ubestarfm_predict(model, images$coarse_target, value_range = lst_range, workers = workers)
+  })
+  results$three_dates_seconds[index] <- fastest(function() {
+    ubestarfm_predict_batch(model, targets, value_range = lst_range, workers = workers)
+  })
+  results$model_megabytes[index] <- as.numeric(object.size(model)) / 1e6
+}
+
+utils::write.csv(results, file.path(output_directory, "r_benchmark.csv"), row.names = FALSE)
+lines <- c(
+  "| Method | Threads | Training (s) | One date (s) | Three dates (s) | Model (MB) |",
+  "|---|---|---|---|---|---|",
+  sprintf(
+    "| %s | %d | %.2f | %.2f | %.2f | %.0f |",
+    results$method,
+    results$workers,
+    results$training_seconds,
+    results$one_date_seconds,
+    results$three_dates_seconds,
+    results$model_megabytes
+  )
 )
+writeLines(lines, file.path(output_directory, "r_benchmark.md"))
+writeLines(lines)

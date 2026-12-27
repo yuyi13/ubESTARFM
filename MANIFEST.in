@@ -1,0 +1,13 @@
+# Files of the source distribution beside those that setuptools finds itself.
+# The kernel headers are needed to compile ubestarfm/_core.cpp.
+graft cpp
+include CHANGELOG.md CITATION.cff
+prune r
+prune tests
+prune tutorials
+prune scripts
+prune legacy
+prune benchmarks
+prune docs/assets
+prune docs/history
+global-exclude *.so *.pyd *.o __pycache__/*

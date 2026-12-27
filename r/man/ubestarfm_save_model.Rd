@@ -2,20 +2,20 @@
 % Please edit documentation in R/model.R
 \name{ubestarfm_save_model}
 \alias{ubestarfm_save_model}
-\title{Save a reusable ubESTARFM model}
+\title{Save a fusion model}
 \usage{
 ubestarfm_save_model(model, path, compress = TRUE)
 }
 \arguments{
-\item{model}{A reusable \code{ubestarfm_model}.}
+\item{model}{A model from \code{\link[=ubestarfm_train]{ubestarfm_train()}}.}
 
 \item{path}{Destination RDS path.}
 
 \item{compress}{Compression passed to \code{\link[=saveRDS]{saveRDS()}}.}
 }
 \value{
-The normalized output path, invisibly.
+The normalised output path, invisibly.
 }
 \description{
-Save a reusable ubESTARFM model
+Save a fusion model
 }

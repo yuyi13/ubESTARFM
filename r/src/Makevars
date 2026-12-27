@@ -1,1 +1,3 @@
 CXX_STD = CXX17
+PKG_CPPFLAGS = -pthread
+PKG_LIBS = -pthread

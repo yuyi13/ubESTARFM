@@ -10,71 +10,126 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// ubestarfm_train_patch_cpp
-Rcpp::List ubestarfm_train_patch_cpp(const Rcpp::NumericMatrix& fine_1, const Rcpp::NumericMatrix& fine_2, const Rcpp::NumericMatrix& coarse_1, const Rcpp::NumericMatrix& coarse_2, int row_start, int row_end, int col_start, int col_end, int window_radius, double threshold_1, double threshold_2);
-RcppExport SEXP _ubestarfm_ubestarfm_train_patch_cpp(SEXP fine_1SEXP, SEXP fine_2SEXP, SEXP coarse_1SEXP, SEXP coarse_2SEXP, SEXP row_startSEXP, SEXP row_endSEXP, SEXP col_startSEXP, SEXP col_endSEXP, SEXP window_radiusSEXP, SEXP threshold_1SEXP, SEXP threshold_2SEXP) {
+// ubestarfm_train_cpp
+Rcpp::List ubestarfm_train_cpp(const Rcpp::NumericVector& references, int n_images, int nrow, int ncol, int window_radius, int patch_size, double n_classes, bool sample_sd, bool make_masks, int workers);
+RcppExport SEXP _ubestarfm_ubestarfm_train_cpp(SEXP referencesSEXP, SEXP n_imagesSEXP, SEXP nrowSEXP, SEXP ncolSEXP, SEXP window_radiusSEXP, SEXP patch_sizeSEXP, SEXP n_classesSEXP, SEXP sample_sdSEXP, SEXP make_masksSEXP, SEXP workersSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type fine_1(fine_1SEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type fine_2(fine_2SEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type coarse_1(coarse_1SEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type coarse_2(coarse_2SEXP);
-    Rcpp::traits::input_parameter< int >::type row_start(row_startSEXP);
-    Rcpp::traits::input_parameter< int >::type row_end(row_endSEXP);
-    Rcpp::traits::input_parameter< int >::type col_start(col_startSEXP);
-    Rcpp::traits::input_parameter< int >::type col_end(col_endSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type references(referencesSEXP);
+    Rcpp::traits::input_parameter< int >::type n_images(n_imagesSEXP);
+    Rcpp::traits::input_parameter< int >::type nrow(nrowSEXP);
+    Rcpp::traits::input_parameter< int >::type ncol(ncolSEXP);
     Rcpp::traits::input_parameter< int >::type window_radius(window_radiusSEXP);
-    Rcpp::traits::input_parameter< double >::type threshold_1(threshold_1SEXP);
-    Rcpp::traits::input_parameter< double >::type threshold_2(threshold_2SEXP);
-    rcpp_result_gen = Rcpp::wrap(ubestarfm_train_patch_cpp(fine_1, fine_2, coarse_1, coarse_2, row_start, row_end, col_start, col_end, window_radius, threshold_1, threshold_2));
+    Rcpp::traits::input_parameter< int >::type patch_size(patch_sizeSEXP);
+    Rcpp::traits::input_parameter< double >::type n_classes(n_classesSEXP);
+    Rcpp::traits::input_parameter< bool >::type sample_sd(sample_sdSEXP);
+    Rcpp::traits::input_parameter< bool >::type make_masks(make_masksSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(ubestarfm_train_cpp(references, n_images, nrow, ncol, window_radius, patch_size, n_classes, sample_sd, make_masks, workers));
     return rcpp_result_gen;
 END_RCPP
 }
-// ubestarfm_assemble_masks_cpp
-Rcpp::RawVector ubestarfm_assemble_masks_cpp(const Rcpp::List& patch_results, int total_cells, int mask_bytes);
-RcppExport SEXP _ubestarfm_ubestarfm_assemble_masks_cpp(SEXP patch_resultsSEXP, SEXP total_cellsSEXP, SEXP mask_bytesSEXP) {
+// ubestarfm_predict_estarfm_cpp
+Rcpp::NumericVector ubestarfm_predict_estarfm_cpp(const Rcpp::NumericVector& references, const Rcpp::RawVector& masks, const Rcpp::NumericVector& targets, int nrow, int ncol, int n_targets, int window_radius, bool bias_correction, bool regression, double min_coarse_change, int similarity_rule, double value_min, double value_max, int workers);
+RcppExport SEXP _ubestarfm_ubestarfm_predict_estarfm_cpp(SEXP referencesSEXP, SEXP masksSEXP, SEXP targetsSEXP, SEXP nrowSEXP, SEXP ncolSEXP, SEXP n_targetsSEXP, SEXP window_radiusSEXP, SEXP bias_correctionSEXP, SEXP regressionSEXP, SEXP min_coarse_changeSEXP, SEXP similarity_ruleSEXP, SEXP value_minSEXP, SEXP value_maxSEXP, SEXP workersSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Rcpp::List& >::type patch_results(patch_resultsSEXP);
-    Rcpp::traits::input_parameter< int >::type total_cells(total_cellsSEXP);
-    Rcpp::traits::input_parameter< int >::type mask_bytes(mask_bytesSEXP);
-    rcpp_result_gen = Rcpp::wrap(ubestarfm_assemble_masks_cpp(patch_results, total_cells, mask_bytes));
-    return rcpp_result_gen;
-END_RCPP
-}
-// ubestarfm_predict_patch_cpp
-Rcpp::NumericMatrix ubestarfm_predict_patch_cpp(const Rcpp::NumericMatrix& fine_1, const Rcpp::NumericMatrix& fine_2, const Rcpp::NumericMatrix& coarse_1, const Rcpp::NumericMatrix& coarse_2, const Rcpp::RawVector& candidate_masks, int mask_bytes, const Rcpp::NumericVector& targets, int target_count, int row_start, int row_end, int col_start, int col_end, int window_radius, std::string method, double value_min, double value_max);
-RcppExport SEXP _ubestarfm_ubestarfm_predict_patch_cpp(SEXP fine_1SEXP, SEXP fine_2SEXP, SEXP coarse_1SEXP, SEXP coarse_2SEXP, SEXP candidate_masksSEXP, SEXP mask_bytesSEXP, SEXP targetsSEXP, SEXP target_countSEXP, SEXP row_startSEXP, SEXP row_endSEXP, SEXP col_startSEXP, SEXP col_endSEXP, SEXP window_radiusSEXP, SEXP methodSEXP, SEXP value_minSEXP, SEXP value_maxSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type fine_1(fine_1SEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type fine_2(fine_2SEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type coarse_1(coarse_1SEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type coarse_2(coarse_2SEXP);
-    Rcpp::traits::input_parameter< const Rcpp::RawVector& >::type candidate_masks(candidate_masksSEXP);
-    Rcpp::traits::input_parameter< int >::type mask_bytes(mask_bytesSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type references(referencesSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::RawVector& >::type masks(masksSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type targets(targetsSEXP);
-    Rcpp::traits::input_parameter< int >::type target_count(target_countSEXP);
-    Rcpp::traits::input_parameter< int >::type row_start(row_startSEXP);
-    Rcpp::traits::input_parameter< int >::type row_end(row_endSEXP);
-    Rcpp::traits::input_parameter< int >::type col_start(col_startSEXP);
-    Rcpp::traits::input_parameter< int >::type col_end(col_endSEXP);
+    Rcpp::traits::input_parameter< int >::type nrow(nrowSEXP);
+    Rcpp::traits::input_parameter< int >::type ncol(ncolSEXP);
+    Rcpp::traits::input_parameter< int >::type n_targets(n_targetsSEXP);
     Rcpp::traits::input_parameter< int >::type window_radius(window_radiusSEXP);
-    Rcpp::traits::input_parameter< std::string >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< bool >::type bias_correction(bias_correctionSEXP);
+    Rcpp::traits::input_parameter< bool >::type regression(regressionSEXP);
+    Rcpp::traits::input_parameter< double >::type min_coarse_change(min_coarse_changeSEXP);
+    Rcpp::traits::input_parameter< int >::type similarity_rule(similarity_ruleSEXP);
     Rcpp::traits::input_parameter< double >::type value_min(value_minSEXP);
     Rcpp::traits::input_parameter< double >::type value_max(value_maxSEXP);
-    rcpp_result_gen = Rcpp::wrap(ubestarfm_predict_patch_cpp(fine_1, fine_2, coarse_1, coarse_2, candidate_masks, mask_bytes, targets, target_count, row_start, row_end, col_start, col_end, window_radius, method, value_min, value_max));
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(ubestarfm_predict_estarfm_cpp(references, masks, targets, nrow, ncol, n_targets, window_radius, bias_correction, regression, min_coarse_change, similarity_rule, value_min, value_max, workers));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ubestarfm_predict_starfm_cpp
+Rcpp::NumericVector ubestarfm_predict_starfm_cpp(const Rcpp::NumericVector& references, int n_images, const Rcpp::NumericMatrix& thresholds, int patch_size, const Rcpp::NumericVector& targets, int nrow, int ncol, int n_targets, int window_radius, bool strict, bool temporal_weight, double fine_uncertainty, double coarse_uncertainty, double scale, int workers);
+RcppExport SEXP _ubestarfm_ubestarfm_predict_starfm_cpp(SEXP referencesSEXP, SEXP n_imagesSEXP, SEXP thresholdsSEXP, SEXP patch_sizeSEXP, SEXP targetsSEXP, SEXP nrowSEXP, SEXP ncolSEXP, SEXP n_targetsSEXP, SEXP window_radiusSEXP, SEXP strictSEXP, SEXP temporal_weightSEXP, SEXP fine_uncertaintySEXP, SEXP coarse_uncertaintySEXP, SEXP scaleSEXP, SEXP workersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type references(referencesSEXP);
+    Rcpp::traits::input_parameter< int >::type n_images(n_imagesSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type thresholds(thresholdsSEXP);
+    Rcpp::traits::input_parameter< int >::type patch_size(patch_sizeSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type targets(targetsSEXP);
+    Rcpp::traits::input_parameter< int >::type nrow(nrowSEXP);
+    Rcpp::traits::input_parameter< int >::type ncol(ncolSEXP);
+    Rcpp::traits::input_parameter< int >::type n_targets(n_targetsSEXP);
+    Rcpp::traits::input_parameter< int >::type window_radius(window_radiusSEXP);
+    Rcpp::traits::input_parameter< bool >::type strict(strictSEXP);
+    Rcpp::traits::input_parameter< bool >::type temporal_weight(temporal_weightSEXP);
+    Rcpp::traits::input_parameter< double >::type fine_uncertainty(fine_uncertaintySEXP);
+    Rcpp::traits::input_parameter< double >::type coarse_uncertainty(coarse_uncertaintySEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(ubestarfm_predict_starfm_cpp(references, n_images, thresholds, patch_size, targets, nrow, ncol, n_targets, window_radius, strict, temporal_weight, fine_uncertainty, coarse_uncertainty, scale, workers));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ubestarfm_fill_linear_cpp
+Rcpp::NumericVector ubestarfm_fill_linear_cpp(const Rcpp::NumericVector& values, const Rcpp::NumericVector& times, double limit, bool one_sided, int workers);
+RcppExport SEXP _ubestarfm_ubestarfm_fill_linear_cpp(SEXP valuesSEXP, SEXP timesSEXP, SEXP limitSEXP, SEXP one_sidedSEXP, SEXP workersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type times(timesSEXP);
+    Rcpp::traits::input_parameter< double >::type limit(limitSEXP);
+    Rcpp::traits::input_parameter< bool >::type one_sided(one_sidedSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(ubestarfm_fill_linear_cpp(values, times, limit, one_sided, workers));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ubestarfm_fill_savgol_cpp
+Rcpp::NumericVector ubestarfm_fill_savgol_cpp(const Rcpp::NumericVector& values, const Rcpp::IntegerVector& slots, int window_length, int polyorder, double limit, bool one_sided, bool replace_all, int workers);
+RcppExport SEXP _ubestarfm_ubestarfm_fill_savgol_cpp(SEXP valuesSEXP, SEXP slotsSEXP, SEXP window_lengthSEXP, SEXP polyorderSEXP, SEXP limitSEXP, SEXP one_sidedSEXP, SEXP replace_allSEXP, SEXP workersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerVector& >::type slots(slotsSEXP);
+    Rcpp::traits::input_parameter< int >::type window_length(window_lengthSEXP);
+    Rcpp::traits::input_parameter< int >::type polyorder(polyorderSEXP);
+    Rcpp::traits::input_parameter< double >::type limit(limitSEXP);
+    Rcpp::traits::input_parameter< bool >::type one_sided(one_sidedSEXP);
+    Rcpp::traits::input_parameter< bool >::type replace_all(replace_allSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(ubestarfm_fill_savgol_cpp(values, slots, window_length, polyorder, limit, one_sided, replace_all, workers));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ubestarfm_kernel_version_cpp
+std::string ubestarfm_kernel_version_cpp();
+RcppExport SEXP _ubestarfm_ubestarfm_kernel_version_cpp() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(ubestarfm_kernel_version_cpp());
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_ubestarfm_ubestarfm_train_patch_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_train_patch_cpp, 11},
-    {"_ubestarfm_ubestarfm_assemble_masks_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_assemble_masks_cpp, 3},
-    {"_ubestarfm_ubestarfm_predict_patch_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_predict_patch_cpp, 16},
+    {"_ubestarfm_ubestarfm_train_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_train_cpp, 10},
+    {"_ubestarfm_ubestarfm_predict_estarfm_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_predict_estarfm_cpp, 14},
+    {"_ubestarfm_ubestarfm_predict_starfm_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_predict_starfm_cpp, 15},
+    {"_ubestarfm_ubestarfm_fill_linear_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_fill_linear_cpp, 5},
+    {"_ubestarfm_ubestarfm_fill_savgol_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_fill_savgol_cpp, 8},
+    {"_ubestarfm_ubestarfm_kernel_version_cpp", (DL_FUNC) &_ubestarfm_ubestarfm_kernel_version_cpp, 0},
     {NULL, NULL, 0}
 };
 

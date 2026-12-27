@@ -7,28 +7,43 @@
 ubestarfm_predict(
   model,
   coarse_target,
-  value_range = c(250, 350),
+  value_range,
   output_path = NULL,
   overwrite = FALSE,
   workers = 1L
 )
 }
 \arguments{
-\item{model}{A reusable \code{ubestarfm_model}.}
+\item{model}{A model from \code{\link[=ubestarfm_train]{ubestarfm_train()}} or \code{\link[=ubestarfm_load_model]{ubestarfm_load_model()}}.}
 
-\item{coarse_target}{A target raster path or \code{SpatRaster}.}
+\item{coarse_target}{Coarse image of the target date: a file path or a
+single-layer \code{terra::SpatRaster} on the grid of the model.}
 
-\item{value_range}{Allowed output range before the published fallback.}
+\item{value_range}{Plausible range of the variable, for example
+\code{c(250, 350)} for land surface temperature in kelvin, \code{c(-1, 1)} for a
+vegetation index or \code{c(0, 10000)} for scaled reflectance. \code{"ubestarfm"}
+and \code{"estarfm"} replace a prediction at or beyond these bounds by the
+weighted mean of the similar fine pixels; \code{"estarfm"} and \code{"starfm"} also
+scale their thresholds with it.}
 
-\item{output_path}{Optional output GeoTIFF path.}
+\item{output_path}{Optional GeoTIFF path.}
 
-\item{overwrite}{Whether an existing output may be replaced.}
+\item{overwrite}{Whether existing files may be replaced.}
 
-\item{workers}{Number of patch workers.}
+\item{workers}{Number of threads.}
 }
 \value{
 A predicted \code{terra::SpatRaster}.
 }
 \description{
 Predict one target date
+}
+\examples{
+images <- ubestarfm_example_data()
+model <- ubestarfm_train(
+  images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+  window_radius = 3L
+)
+lst <- ubestarfm_predict(model, images$coarse_target, value_range = c(250, 350))
+lst
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ubestarfm_validate_geometry}
 \alias{ubestarfm_validate_geometry}
-\title{Validate raster geometry}
+\title{Check that rasters share one grid}
 \usage{
 ubestarfm_validate_geometry(rasters)
 }
@@ -10,8 +10,8 @@ ubestarfm_validate_geometry(rasters)
 \item{rasters}{A list of \code{terra::SpatRaster} objects.}
 }
 \value{
-\code{TRUE}, invisibly, when all geometries match.
+\code{TRUE}, invisibly, when all grids match.
 }
 \description{
-Validate raster geometry
+Check that rasters share one grid
 }

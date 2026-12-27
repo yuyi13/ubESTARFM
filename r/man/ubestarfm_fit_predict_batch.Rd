@@ -2,7 +2,7 @@
 % Please edit documentation in R/predict.R
 \name{ubestarfm_fit_predict_batch}
 \alias{ubestarfm_fit_predict_batch}
-\title{Train once and predict a target batch}
+\title{Train once and predict a batch of target dates}
 \usage{
 ubestarfm_fit_predict_batch(
   fine_1,
@@ -10,43 +10,43 @@ ubestarfm_fit_predict_batch(
   coarse_1,
   coarse_2,
   coarse_targets,
+  value_range,
   output_paths = NULL,
-  window_radius = 25L,
-  patch_size = 200L,
-  method = "zero_bias",
-  value_range = c(250, 350),
   overwrite = FALSE,
-  workers = 1L
+  workers = 1L,
+  ...
 )
 }
 \arguments{
-\item{fine_1}{Fine-resolution raster for the first reference date.}
+\item{fine_1, coarse_1}{Fine and coarse image of the first training date: a
+file path or a single-layer \code{terra::SpatRaster}, on the same grid.}
 
-\item{fine_2}{Fine-resolution raster for the second reference date.}
+\item{fine_2, coarse_2}{Images of the second training date. \code{"ubestarfm"}
+and \code{"estarfm"} need them; \code{"starfm"} also works with one date.}
 
-\item{coarse_1}{Coarse-resolution raster for the first reference date.}
+\item{coarse_targets}{A list of coarse images of the target dates: file
+paths or single-layer \code{terra::SpatRaster} objects on the grid of the
+model.}
 
-\item{coarse_2}{Coarse-resolution raster for the second reference date.}
+\item{value_range}{Plausible range of the variable, for example
+\code{c(250, 350)} for land surface temperature in kelvin, \code{c(-1, 1)} for a
+vegetation index or \code{c(0, 10000)} for scaled reflectance. \code{"ubestarfm"}
+and \code{"estarfm"} replace a prediction at or beyond these bounds by the
+weighted mean of the similar fine pixels; \code{"estarfm"} and \code{"starfm"} also
+scale their thresholds with it.}
 
-\item{coarse_targets}{A list of target rasters.}
+\item{output_paths}{Optional GeoTIFF paths, one per target.}
 
-\item{output_paths}{Optional output paths.}
+\item{overwrite}{Whether existing files may be replaced.}
 
-\item{window_radius}{Moving-window radius in pixels.}
+\item{workers}{Number of threads.}
 
-\item{patch_size}{Patch side length in pixels.}
-
-\item{method}{Either \code{"zero_bias"} or \code{"baseline"}.}
-
-\item{value_range}{Allowed output range.}
-
-\item{overwrite}{Whether existing outputs may be replaced.}
-
-\item{workers}{Number of patch workers.}
+\item{...}{Further arguments of \code{\link[=ubestarfm_train]{ubestarfm_train()}}: \code{method},
+\code{window_radius}, \code{patch_size} and the options of the method.}
 }
 \value{
 A list of predicted \code{terra::SpatRaster} objects.
 }
 \description{
-Train once and predict a target batch
+Train once and predict a batch of target dates
 }

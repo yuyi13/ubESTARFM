@@ -1,12 +1,12 @@
 # Script: predict.R
-# Objective: Predict one or more target dates from a reusable ubESTARFM model.
-# Author: Yi Yu
+# Objective: Predict the fine image of one or more target dates with a fusion model.
+# Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-06-21
-# Inputs: A reusable model, coarse target rasters, ranges, and output paths.
-# Outputs: Fine-resolution prediction matrices and SpatRaster objects.
+# Last updated: 2026-12-27
+# Inputs: A fusion model, coarse target rasters, the value range and output paths.
+# Outputs: Predicted matrices, SpatRaster objects and GeoTIFFs.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
-# Dependencies: R package terra and compiled ubESTARFM kernels.
+# Dependencies: R package terra and the compiled kernel.
 
 ubestarfm_validate_value_range <- function(value_range) {
   if (
@@ -26,88 +26,108 @@ ubestarfm_validate_value_range <- function(value_range) {
 ubestarfm_predict_arrays <- function(
   model,
   coarse_targets,
-  value_range = c(250, 350),
+  value_range,
   workers = 1L
 ) {
   ubestarfm_validate_model(model)
   value_range <- ubestarfm_validate_value_range(value_range)
+  workers     <- ubestarfm_positive_integer(workers, "workers")
   if (!is.list(coarse_targets) || length(coarse_targets) < 1L) {
     stop("coarse_targets must be a non-empty list of matrices.", call. = FALSE)
   }
-  expected_dimensions <- c(model$metadata$nrow, model$metadata$ncol)
-  if (!all(vapply(
+  nrow <- model$metadata$nrow
+  ncol <- model$metadata$ncol
+  fits <- vapply(
     coarse_targets,
-    function(values) is.matrix(values) && identical(dim(values), expected_dimensions),
+    function(values) is.matrix(values) && all(dim(values) == c(nrow, ncol)),
     logical(1)
-  ))) {
-    stop("All target matrices must match the model dimensions.", call. = FALSE)
+  )
+  if (!all(fits)) {
+    stop("All target matrices must match the images of the model.", call. = FALSE)
   }
-
   coarse_targets <- lapply(coarse_targets, function(values) {
     storage.mode(values) <- "double"
     values[!is.finite(values)] <- NA_real_
     values
   })
-  target_values <- unlist(
-    lapply(coarse_targets, function(values) as.vector(t(values))),
-    use.names = FALSE
-  )
+  references <- ubestarfm_row_major(model$reference_values)
+  targets    <- ubestarfm_row_major(coarse_targets)
+  options    <- model$options
+  radius     <- model$parameters$window_radius
 
-  patches <- ubestarfm_make_patches(
-    model$metadata$nrow,
-    model$metadata$ncol,
-    model$parameters$patch_size
-  )
-  worker <- function(patch) {
-    ubestarfm_predict_patch_cpp(
-      model$reference_values$fine_1,
-      model$reference_values$fine_2,
-      model$reference_values$coarse_1,
-      model$reference_values$coarse_2,
-      model$candidate_masks,
-      model$mask_bytes,
-      target_values,
+  if (model$method == "starfm") {
+    span <- value_range[2L] - value_range[1L]
+    if (!is.finite(span)) {
+      stop("starfm needs a finite value_range.", call. = FALSE)
+    }
+    # 0.5% of the range: 50 for reflectance stored as 0-10000.
+    default_uncertainty <- 0.005 * span
+    pairs               <- length(model$reference_values) %/% 2L
+    fine_uncertainty    <- options$fine_uncertainty
+    coarse_uncertainty  <- options$coarse_uncertainty
+    temporal_weight     <- options$temporal_weight
+    predicted <- ubestarfm_predict_starfm_cpp(
+      references,
+      length(model$reference_values),
+      model$patch_thresholds,
+      model$parameters$patch_size,
+      targets,
+      nrow,
+      ncol,
       length(coarse_targets),
-      patch$row_start - 1L,
-      patch$row_end - 1L,
-      patch$col_start - 1L,
-      patch$col_end - 1L,
-      model$parameters$window_radius,
-      model$parameters$method,
+      radius,
+      options$strict,
+      if (is.null(temporal_weight)) pairs == 2L else isTRUE(as.logical(temporal_weight)),
+      if (is.null(fine_uncertainty)) default_uncertainty else fine_uncertainty,
+      if (is.null(coarse_uncertainty)) default_uncertainty else coarse_uncertainty,
+      10000 / span,
+      workers
+    )
+  } else {
+    regression <- model$method == "estarfm" && options$conversion == "regression"
+    min_change <- 0
+    if (regression) {
+      min_change <- options$min_change
+      if (is.null(min_change)) {
+        # 2% of the upper bound, as in the code of Zhu.
+        if (!is.finite(value_range[2L])) {
+          stop(
+            "estarfm needs a finite value_range or the option min_change.",
+            call. = FALSE
+          )
+        }
+        min_change <- 0.02 * value_range[2L]
+      }
+    }
+    predicted <- ubestarfm_predict_estarfm_cpp(
+      references,
+      model$candidate_masks,
+      targets,
+      nrow,
+      ncol,
+      length(coarse_targets),
+      radius,
+      model$method == "ubestarfm" && options$bias_correction,
+      regression,
+      min_change,
+      # Rule for an abnormal similarity: that of the 2023 release for
+      # ubESTARFM, that of the code of 2018 for ESTARFM.
+      if (model$method == "ubestarfm") 0L else 1L,
       value_range[1L],
-      value_range[2L]
+      value_range[2L],
+      workers
     )
   }
-  patch_results <- ubestarfm_lapply(patches, worker, workers = workers)
 
-  predictions <- lapply(
-    seq_along(coarse_targets),
-    function(target_index) {
-      matrix(
-        NA_real_,
-        nrow = model$metadata$nrow,
-        ncol = model$metadata$ncol
-      )
-    }
-  )
-  for (patch_index in seq_along(patches)) {
-    patch <- patches[[patch_index]]
-    result <- patch_results[[patch_index]]
-    patch_nrow <- patch$row_end - patch$row_start + 1L
-    patch_ncol <- patch$col_end - patch$col_start + 1L
-    rows <- patch$row_start:patch$row_end
-    cols <- patch$col_start:patch$col_end
-    for (target_index in seq_along(predictions)) {
-      predictions[[target_index]][rows, cols] <- matrix(
-        result[, target_index],
-        nrow = patch_nrow,
-        ncol = patch_ncol,
-        byrow = TRUE
-      )
-    }
-  }
-
-  predictions
+  # The kernel returns the images one after another, each row by row. The
+  # positions are counted in doubles: whole numbers of R end at 2^31 - 1,
+  # which a batch of large images exceeds.
+  cells <- as.numeric(nrow) * ncol
+  lapply(seq_along(coarse_targets), function(index) {
+    values <- predicted[(index - 1) * cells + seq_len(cells)]
+    values[!is.finite(values)] <- NA_real_
+    matrix(values, nrow = nrow, ncol = ncol, byrow = TRUE)
+  })
 }
 
 ubestarfm_template_from_model <- function(model) {
@@ -115,92 +135,47 @@ ubestarfm_template_from_model <- function(model) {
   terra::rast(
     nrows = model$metadata$nrow,
     ncols = model$metadata$ncol,
-    xmin = extent[1L],
-    xmax = extent[2L],
-    ymin = extent[3L],
-    ymax = extent[4L],
-    crs = model$metadata$crs
+    xmin  = extent[1L],
+    xmax  = extent[2L],
+    ymin  = extent[3L],
+    ymax  = extent[4L],
+    crs   = model$metadata$crs
   )
 }
 
-ubestarfm_write_prediction <- function(
-  prediction,
-  output_path,
-  overwrite,
-  nodata
-) {
-  output_path <- normalizePath(
-    output_path,
-    winslash = "/",
-    mustWork = FALSE
-  )
-  if (file.exists(output_path) && !overwrite) {
-    stop("Output already exists: ", output_path, call. = FALSE)
-  }
-
-  output_directory <- dirname(output_path)
-  if (!dir.exists(output_directory)) {
-    created <- dir.create(output_directory, recursive = TRUE)
-    if (!created) {
-      stop("Could not create output directory: ", output_directory, call. = FALSE)
-    }
-  }
-
-  temporary_path <- tempfile(
-    pattern = paste0(".", basename(output_path), "-"),
-    tmpdir = output_directory,
-    fileext = ".tif"
-  )
-  on.exit(unlink(temporary_path), add = TRUE)
-  na_flag <- if (is.numeric(nodata) && length(nodata) == 1L && is.finite(nodata)) {
-    nodata
-  } else {
-    -3.4e38
-  }
-  terra::writeRaster(
-    prediction,
-    temporary_path,
-    overwrite = TRUE,
-    datatype = "FLT4S",
-    NAflag = na_flag
-  )
-
-  if (file.exists(output_path)) {
-    unlink(output_path)
-  }
-  if (!file.rename(temporary_path, output_path)) {
-    stop("Could not move completed prediction to: ", output_path, call. = FALSE)
-  }
-  invisible(output_path)
-}
-
-#' Predict multiple target dates
+#' Predict several target dates
 #'
-#' @param model A reusable `ubestarfm_model`.
-#' @param coarse_targets A list of target raster paths or `SpatRaster` objects.
-#' @param output_paths Optional output paths, one per target.
-#' @param value_range Allowed output range before the published fallback.
-#' @param overwrite Whether existing output files may be replaced.
-#' @param workers Number of patch workers.
+#' @param model A model from [ubestarfm_train()] or [ubestarfm_load_model()].
+#' @param coarse_targets A list of coarse images of the target dates: file
+#'   paths or single-layer `terra::SpatRaster` objects on the grid of the
+#'   model.
+#' @param value_range Plausible range of the variable, for example
+#'   `c(250, 350)` for land surface temperature in kelvin, `c(-1, 1)` for a
+#'   vegetation index or `c(0, 10000)` for scaled reflectance. `"ubestarfm"`
+#'   and `"estarfm"` replace a prediction at or beyond these bounds by the
+#'   weighted mean of the similar fine pixels; `"estarfm"` and `"starfm"` also
+#'   scale their thresholds with it.
+#' @param output_paths Optional GeoTIFF paths, one per target.
+#' @param overwrite Whether existing files may be replaced.
+#' @param workers Number of threads.
 #'
 #' @return A list of predicted `terra::SpatRaster` objects.
 #' @export
 ubestarfm_predict_batch <- function(
   model,
   coarse_targets,
+  value_range,
   output_paths = NULL,
-  value_range = c(250, 350),
   overwrite = FALSE,
   workers = 1L
 ) {
   ubestarfm_validate_model(model)
   if (!is.list(coarse_targets)) {
-    coarse_targets <- list(coarse_targets)
+    coarse_targets <- as.list(coarse_targets)
   }
   if (length(coarse_targets) < 1L) {
     stop("coarse_targets must contain at least one raster.", call. = FALSE)
   }
-
   inputs <- lapply(
     seq_along(coarse_targets),
     function(index) {
@@ -215,10 +190,10 @@ ubestarfm_predict_batch <- function(
     list(model_template),
     lapply(inputs, `[[`, "raster")
   ))
-
   if (!is.null(output_paths) && length(output_paths) != length(inputs)) {
     stop("output_paths must have one entry per target.", call. = FALSE)
   }
+
   matrices <- ubestarfm_predict_arrays(
     model,
     lapply(inputs, `[[`, "values"),
@@ -230,10 +205,9 @@ ubestarfm_predict_batch <- function(
     matrices,
     lapply(inputs, `[[`, "raster")
   )
-
   if (!is.null(output_paths)) {
     for (index in seq_along(predictions)) {
-      ubestarfm_write_prediction(
+      ubestarfm_write_raster(
         predictions[[index]],
         output_paths[[index]],
         overwrite,
@@ -241,25 +215,30 @@ ubestarfm_predict_batch <- function(
       )
     }
   }
-
   predictions
 }
 
 #' Predict one target date
 #'
-#' @param model A reusable `ubestarfm_model`.
-#' @param coarse_target A target raster path or `SpatRaster`.
-#' @param value_range Allowed output range before the published fallback.
-#' @param output_path Optional output GeoTIFF path.
-#' @param overwrite Whether an existing output may be replaced.
-#' @param workers Number of patch workers.
+#' @inheritParams ubestarfm_predict_batch
+#' @param coarse_target Coarse image of the target date: a file path or a
+#'   single-layer `terra::SpatRaster` on the grid of the model.
+#' @param output_path Optional GeoTIFF path.
 #'
 #' @return A predicted `terra::SpatRaster`.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' model <- ubestarfm_train(
+#'   images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+#'   window_radius = 3L
+#' )
+#' lst <- ubestarfm_predict(model, images$coarse_target, value_range = c(250, 350))
+#' lst
 #' @export
 ubestarfm_predict <- function(
   model,
   coarse_target,
-  value_range = c(250, 350),
+  value_range,
   output_path = NULL,
   overwrite = FALSE,
   workers = 1L
@@ -268,20 +247,19 @@ ubestarfm_predict <- function(
   ubestarfm_predict_batch(
     model,
     list(coarse_target),
-    output_paths = output_paths,
     value_range = value_range,
+    output_paths = output_paths,
     overwrite = overwrite,
     workers = workers
   )[[1L]]
 }
 
-#' Train once and predict a target batch
+#' Train once and predict a batch of target dates
 #'
 #' @inheritParams ubestarfm_train
-#' @param coarse_targets A list of target rasters.
-#' @param output_paths Optional output paths.
-#' @param value_range Allowed output range.
-#' @param overwrite Whether existing outputs may be replaced.
+#' @inheritParams ubestarfm_predict_batch
+#' @param ... Further arguments of [ubestarfm_train()]: `method`,
+#'   `window_radius`, `patch_size` and the options of the method.
 #'
 #' @return A list of predicted `terra::SpatRaster` objects.
 #' @export
@@ -291,29 +269,25 @@ ubestarfm_fit_predict_batch <- function(
   coarse_1,
   coarse_2,
   coarse_targets,
+  value_range,
   output_paths = NULL,
-  window_radius = 25L,
-  patch_size = 200L,
-  method = "zero_bias",
-  value_range = c(250, 350),
   overwrite = FALSE,
-  workers = 1L
+  workers = 1L,
+  ...
 ) {
   model <- ubestarfm_train(
     fine_1,
     fine_2,
     coarse_1,
     coarse_2,
-    window_radius = window_radius,
-    patch_size = patch_size,
-    method = method,
-    workers = workers
+    workers = workers,
+    ...
   )
   ubestarfm_predict_batch(
     model,
     coarse_targets,
-    output_paths = output_paths,
     value_range = value_range,
+    output_paths = output_paths,
     overwrite = overwrite,
     workers = workers
   )

@@ -2,7 +2,7 @@
 % Please edit documentation in R/model.R
 \name{ubestarfm_validate_model}
 \alias{ubestarfm_validate_model}
-\title{Validate a reusable ubESTARFM model}
+\title{Check a fusion model}
 \usage{
 ubestarfm_validate_model(model)
 }
@@ -10,8 +10,8 @@ ubestarfm_validate_model(model)
 \item{model}{An object expected to inherit from \code{ubestarfm_model}.}
 }
 \value{
-The model, invisibly, when valid.
+The model, invisibly, when it is valid.
 }
 \description{
-Validate a reusable ubESTARFM model
+Check a fusion model
 }

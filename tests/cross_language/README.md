@@ -1,14 +1,13 @@
-# Cross-language acceptance
+# Cross-language tests
 
-`test_cross_language.py` trains the bundled reference pair independently in R
-and Python, predicts the February 18 target, and compares both outputs with the
-published tracked result.
+`test_cross_language.py` runs every method and both gap fillers on the example images in R (`run_r_fixture.R`) and in Python, and requires the results to agree within 10⁻⁹. It also compares a gap filling on an hourly time axis and the reading of a file of whole numbers with a scale and an offset. Both packages compile the same C++ kernel, so this test guards the 2 bindings: the order of rows and columns, the options and the handling of missing values. ubESTARFM is also compared with the fused image of the 2023 release.
 
-Run:
+Install both packages first, then run the test from the repository root:
 
 ```bash
-python3 -m pytest tests/cross_language/test_cross_language.py -v
+python -m pip install -e '.[test]'
+R CMD INSTALL r
+python -m pytest tests/cross_language -v
 ```
 
-`compare_outputs.py` is a standalone diagnostic command for comparing any two
-GeoTIFF outputs.
+The test is skipped when `Rscript` or the R package is missing. `compare_outputs.py` compares any 2 GeoTIFFs from the command line.

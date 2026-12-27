@@ -1,27 +1,31 @@
 # Script: compat.R
-# Objective: Preserve the published single-target ubESTARFM function signature.
-# Author: Yi Yu
+# Objective: Keep the function of the 2023 release, ubESTARFM(), working on the new kernel.
+# Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-06-21
-# Inputs: Published function arguments and five reference or target rasters.
-# Outputs: A fine-resolution SpatRaster and output GeoTIFF.
+# Last updated: 2026-12-27
+# Inputs: The arguments of the 2023 function and five rasters.
+# Outputs: A fine-resolution SpatRaster and a GeoTIFF.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
 # Dependencies: R package ubestarfm.
 
-#' Published ubESTARFM compatibility wrapper
+#' The function of the 2023 release
 #'
-#' @param w Moving-window radius in pixels.
-#' @param DN_min Lower plausible output value.
-#' @param DN_max Upper plausible output value.
-#' @param patch_long Patch side length in pixels.
-#' @param tmp_path Accepted for source compatibility; no longer used.
+#' Keeps scripts written for ubESTARFM v2 working. New code should call
+#' [ubestarfm_train()] once and [ubestarfm_predict()] for every target date.
+#'
+#' @param w Radius of the moving window in pixels.
+#' @param DN_min Lower plausible value of the variable.
+#' @param DN_max Upper plausible value of the variable.
+#' @param patch_long Side of the patches in pixels.
+#' @param tmp_path Accepted for compatibility and not used.
 #' @param out_path Output GeoTIFF path.
-#' @param method Either `"zero bias"` or `"baseline"`.
-#' @param rst_fine1 Fine raster for reference date one.
-#' @param rst_fine2 Fine raster for reference date two.
-#' @param rst_coarse1 Coarse raster for reference date one.
-#' @param rst_coarse2 Coarse raster for reference date two.
-#' @param rst_coarse0 Coarse raster for the prediction date.
+#' @param method `"zero bias"` (ubESTARFM) or `"baseline"` (ubESTARFM without
+#'   its bias correction, the ESTARFM baseline of Yu et al., 2023).
+#' @param rst_fine1 Fine raster of the first training date.
+#' @param rst_fine2 Fine raster of the second training date.
+#' @param rst_coarse1 Coarse raster of the first training date.
+#' @param rst_coarse2 Coarse raster of the second training date.
+#' @param rst_coarse0 Coarse raster of the target date.
 #'
 #' @return A predicted `terra::SpatRaster`.
 #' @export
@@ -39,28 +43,29 @@ ubESTARFM <- function(
   rst_coarse2,
   rst_coarse0
 ) {
-  modern_method <- switch(
+  bias_correction <- switch(
     method,
-    "zero bias" = "zero_bias",
-    "baseline" = "baseline",
+    "zero bias" = TRUE,
+    "baseline"  = FALSE,
     stop("method must be 'zero bias' or 'baseline'.", call. = FALSE)
   )
   invisible(tmp_path)
 
   model <- ubestarfm_train(
-    fine_1 = rst_fine1,
-    fine_2 = rst_fine2,
-    coarse_1 = rst_coarse1,
-    coarse_2 = rst_coarse2,
-    window_radius = as.integer(w),
-    patch_size = as.integer(patch_long),
-    method = modern_method
+    fine_1          = rst_fine1,
+    fine_2          = rst_fine2,
+    coarse_1        = rst_coarse1,
+    coarse_2        = rst_coarse2,
+    method          = "ubestarfm",
+    window_radius   = as.integer(w),
+    patch_size      = as.integer(patch_long),
+    bias_correction = bias_correction
   )
   ubestarfm_predict(
     model,
     coarse_target = rst_coarse0,
-    value_range = c(DN_min, DN_max),
-    output_path = out_path,
-    overwrite = TRUE
+    value_range   = c(DN_min, DN_max),
+    output_path   = out_path,
+    overwrite     = TRUE
   )
 }

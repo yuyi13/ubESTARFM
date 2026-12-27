@@ -2,16 +2,16 @@
 % Please edit documentation in R/model.R
 \name{ubestarfm_load_model}
 \alias{ubestarfm_load_model}
-\title{Load a reusable ubESTARFM model}
+\title{Load a fusion model}
 \usage{
 ubestarfm_load_model(path)
 }
 \arguments{
-\item{path}{An RDS model path.}
+\item{path}{Path of a model saved by \code{\link[=ubestarfm_save_model]{ubestarfm_save_model()}}.}
 }
 \value{
-A validated \code{ubestarfm_model}.
+A checked \code{ubestarfm_model}.
 }
 \description{
-Load a reusable ubESTARFM model
+Load a fusion model
 }

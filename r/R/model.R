@@ -1,109 +1,136 @@
 # Script: model.R
-# Objective: Define and validate versioned reusable ubESTARFM model objects.
-# Author: Yi Yu
+# Objective: Define, check, print, save and load trained fusion models.
+# Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-06-21
-# Inputs: Reference arrays, candidate masks, spatial metadata, and parameters.
-# Outputs: Validated objects of class ubestarfm_model.
+# Last updated: 2026-12-27
+# Inputs: Training images, similar pixels, thresholds, spatial metadata and options.
+# Outputs: Validated objects of class ubestarfm_model, and RDS files.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
 # Dependencies: Base R and utils.
 
+ubestarfm_schema_version <- 2L
+
 new_ubestarfm_model <- function(
+  method,
+  options,
   reference_values,
   reference_valid,
   candidate_masks,
   mask_bytes,
-  patch_ids,
   patch_thresholds,
   metadata,
   parameters
 ) {
   structure(
     list(
-      schema_version    = 1L,
-      package_version   = as.character(utils::packageVersion("ubestarfm")),
-      reference_values  = reference_values,
-      reference_valid   = reference_valid,
-      candidate_masks   = candidate_masks,
-      mask_bytes        = as.integer(mask_bytes),
-      patch_ids         = patch_ids,
-      patch_thresholds  = patch_thresholds,
-      metadata          = metadata,
-      parameters        = parameters
+      schema_version   = ubestarfm_schema_version,
+      package_version  = as.character(utils::packageVersion("ubestarfm")),
+      method           = method,
+      options          = options,
+      reference_values = reference_values,
+      reference_valid  = reference_valid,
+      candidate_masks  = candidate_masks,
+      mask_bytes       = as.integer(mask_bytes),
+      patch_thresholds = patch_thresholds,
+      metadata         = metadata,
+      parameters       = parameters
     ),
     class = "ubestarfm_model"
   )
 }
 
-#' Validate a reusable ubESTARFM model
+#' Check a fusion model
 #'
 #' @param model An object expected to inherit from `ubestarfm_model`.
 #'
-#' @return The model, invisibly, when valid.
+#' @return The model, invisibly, when it is valid.
 #' @export
 ubestarfm_validate_model <- function(model) {
   if (!inherits(model, "ubestarfm_model")) {
     stop("model must inherit from ubestarfm_model.", call. = FALSE)
   }
-  if (!identical(model$schema_version, 1L)) {
-    stop("Unsupported ubestarfm_model schema version.", call. = FALSE)
+  if (!identical(model$schema_version, ubestarfm_schema_version)) {
+    stop(
+      "Unsupported model version ", format(model$schema_version),
+      "; train the model again.",
+      call. = FALSE
+    )
+  }
+  if (!is.character(model$method) || !model$method %in% ubestarfm_methods) {
+    stop("The model names an unsupported method.", call. = FALSE)
   }
 
-  required_references <- c("fine_1", "fine_2", "coarse_1", "coarse_2")
-  if (
-    !is.list(model$reference_values) ||
-      !all(required_references %in% names(model$reference_values))
-  ) {
-    stop("model must contain four named reference arrays.", call. = FALSE)
+  pairs <- length(model$reference_values) %/% 2L
+  required <- if (pairs == 2L) {
+    c("fine_1", "fine_2", "coarse_1", "coarse_2")
+  } else {
+    c("fine_1", "coarse_1")
+  }
+  if (!is.list(model$reference_values) || !identical(names(model$reference_values), required)) {
+    stop("The model must hold the training images of one or two pairs.", call. = FALSE)
+  }
+  if (model$method != "starfm" && pairs != 2L) {
+    stop(model$method, " needs two pairs of images.", call. = FALSE)
   }
 
-  dimensions <- vapply(model$reference_values[required_references], length, integer(1))
-  if (length(unique(dimensions)) != 1L) {
-    stop("All reference arrays must have equal lengths.", call. = FALSE)
+  if (!is.list(model$metadata) || !all(c("nrow", "ncol") %in% names(model$metadata))) {
+    stop("The metadata of the model must contain nrow and ncol.", call. = FALSE)
+  }
+  expected <- c(model$metadata$nrow, model$metadata$ncol)
+  fits <- vapply(
+    model$reference_values,
+    function(values) is.matrix(values) && all(dim(values) == expected),
+    logical(1)
+  )
+  if (!all(fits)) {
+    stop("The training images do not match the dimensions of the model.", call. = FALSE)
+  }
+  if (!is.logical(model$reference_valid) || !all(dim(model$reference_valid) == expected)) {
+    stop("reference_valid must match the training images.", call. = FALSE)
   }
 
-  if (!is.logical(model$reference_valid) || length(model$reference_valid) != dimensions[1]) {
-    stop("reference_valid must match the reference arrays.", call. = FALSE)
-  }
   if (!is.raw(model$candidate_masks)) {
     stop("candidate_masks must be stored as a raw vector.", call. = FALSE)
   }
-  if (!is.numeric(model$mask_bytes) || length(model$mask_bytes) != 1L) {
-    stop("mask_bytes must be a positive scalar.", call. = FALSE)
+  mask_length <- if (model$method == "starfm") {
+    0
+  } else {
+    prod(expected) * as.numeric(model$mask_bytes)
+  }
+  if (length(model$candidate_masks) != mask_length) {
+    stop("candidate_masks do not match the images and the window.", call. = FALSE)
   }
 
-  required_metadata <- c("nrow", "ncol")
-  if (
-    !is.list(model$metadata) ||
-      !all(required_metadata %in% names(model$metadata))
-  ) {
-    stop("model metadata must contain nrow and ncol.", call. = FALSE)
-  }
-  if (model$metadata$nrow * model$metadata$ncol != dimensions[1]) {
-    stop("model dimensions do not match its reference arrays.", call. = FALSE)
-  }
-  expected_mask_length <- dimensions[1] * as.integer(model$mask_bytes)
-  if (length(model$candidate_masks) != expected_mask_length) {
-    stop("candidate_masks length does not match model dimensions.", call. = FALSE)
-  }
-
-  if (
-    !is.list(model$parameters) ||
-      !model$parameters$method %in% c("zero_bias", "baseline")
-  ) {
-    stop("model parameters contain an unsupported method.", call. = FALSE)
+  patch_size <- model$parameters$patch_size
+  n_patches  <- ceiling(expected[1L] / patch_size) * ceiling(expected[2L] / patch_size)
+  if (!is.matrix(model$patch_thresholds) || !all(dim(model$patch_thresholds) == c(n_patches, pairs))) {
+    stop("patch_thresholds do not match the patches and the pairs.", call. = FALSE)
   }
 
   invisible(model)
 }
 
-#' Save a reusable ubESTARFM model
+#' @export
+print.ubestarfm_model <- function(x, ...) {
+  pairs <- length(x$reference_values) %/% 2L
+  cat(
+    "<ubestarfm_model> ", x$method, ", ", pairs, if (pairs == 1L) " pair" else " pairs", "\n",
+    "  images: ", x$metadata$nrow, " x ", x$metadata$ncol, " pixels\n",
+    "  window: ", x$parameters$mask_side, " x ", x$parameters$mask_side,
+    " pixels; patches of ", x$parameters$patch_size, " pixels\n",
+    "  size:   ", format(utils::object.size(x), units = "MB"), "\n",
+    sep = ""
+  )
+  invisible(x)
+}
+
+#' Save a fusion model
 #'
-#' @param model A reusable `ubestarfm_model`.
+#' @param model A model from [ubestarfm_train()].
 #' @param path Destination RDS path.
 #' @param compress Compression passed to [saveRDS()].
 #'
-#' @return The normalized output path, invisibly.
+#' @return The normalised output path, invisibly.
 #' @export
 ubestarfm_save_model <- function(model, path, compress = TRUE) {
   ubestarfm_validate_model(model)
@@ -111,11 +138,11 @@ ubestarfm_save_model <- function(model, path, compress = TRUE) {
   invisible(normalizePath(path, mustWork = TRUE))
 }
 
-#' Load a reusable ubESTARFM model
+#' Load a fusion model
 #'
-#' @param path An RDS model path.
+#' @param path Path of a model saved by [ubestarfm_save_model()].
 #'
-#' @return A validated `ubestarfm_model`.
+#' @return A checked `ubestarfm_model`.
 #' @export
 ubestarfm_load_model <- function(path) {
   model <- readRDS(path)

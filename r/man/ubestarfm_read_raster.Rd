@@ -9,10 +9,11 @@ ubestarfm_read_raster(x, name = deparse(substitute(x)))
 \arguments{
 \item{x}{A file path or a \code{terra::SpatRaster}.}
 
-\item{name}{Name used in validation messages.}
+\item{name}{Name used in messages.}
 }
 \value{
-A list containing the source raster and a row-column matrix.
+A list with the raster and its values as a matrix of rows by
+columns.
 }
 \description{
 Read one raster layer

@@ -2,42 +2,71 @@
 % Please edit documentation in R/train.R
 \name{ubestarfm_train}
 \alias{ubestarfm_train}
-\title{Train a reusable ubESTARFM reference-pair model}
+\title{Train a fusion model}
 \usage{
 ubestarfm_train(
   fine_1,
-  fine_2,
-  coarse_1,
-  coarse_2,
+  fine_2 = NULL,
+  coarse_1 = NULL,
+  coarse_2 = NULL,
+  method = "ubestarfm",
   window_radius = 25L,
-  patch_size = 200L,
-  method = "zero_bias",
-  cache = "candidates",
-  workers = 1L
+  patch_size = NULL,
+  workers = 1L,
+  ...
 )
 }
 \arguments{
-\item{fine_1}{Fine-resolution raster for the first reference date.}
+\item{fine_1, coarse_1}{Fine and coarse image of the first training date: a
+file path or a single-layer \code{terra::SpatRaster}, on the same grid.}
 
-\item{fine_2}{Fine-resolution raster for the second reference date.}
+\item{fine_2, coarse_2}{Images of the second training date. \code{"ubestarfm"}
+and \code{"estarfm"} need them; \code{"starfm"} also works with one date.}
 
-\item{coarse_1}{Coarse-resolution raster for the first reference date.}
+\item{method}{\code{"ubestarfm"} (Yu et al., 2023) corrects the bias locally;
+\code{"estarfm"} (Zhu et al., 2010) and \code{"starfm"} (Gao et al., 2006) are the
+earlier methods of the family.}
 
-\item{coarse_2}{Coarse-resolution raster for the second reference date.}
+\item{window_radius}{Radius of the moving window in pixels; 25 gives 51 by
+51 pixels.}
 
-\item{window_radius}{Moving-window radius in pixels.}
+\item{patch_size}{Side of the patches within which the threshold of
+similarity is calculated. Defaults: 200 (\code{"ubestarfm"}), 500
+(\code{"estarfm"}), the whole image (\code{"starfm"}), as in the sources of the
+methods.}
 
-\item{patch_size}{Patch side length in pixels.}
+\item{workers}{Number of threads.}
 
-\item{method}{Either \code{"zero_bias"} or \code{"baseline"}.}
-
-\item{cache}{Cache mode. Reusable training supports \code{"candidates"}.}
-
-\item{workers}{Number of patch workers.}
+\item{...}{Options of the method, see \code{\link[=ubestarfm_options]{ubestarfm_options()}}.}
 }
 \value{
 An object of class \code{ubestarfm_model}.
 }
 \description{
-Train a reusable ubESTARFM reference-pair model
+Trains on one or two dates that have both a fine and a coarse image. The
+model then predicts the fine image of any date with a coarse image, see
+\code{\link[=ubestarfm_predict]{ubestarfm_predict()}}.
+}
+\examples{
+images <- ubestarfm_example_data()
+model <- ubestarfm_train(
+  images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+  window_radius = 3L
+)
+model
+}
+\references{
+Gao, F., Masek, J., Schwaller, M. and Hall, F., 2006. On the blending of
+the Landsat and MODIS surface reflectance: predicting daily Landsat surface
+reflectance. IEEE Transactions on Geoscience and Remote Sensing, 44(8),
+2207-2218.
+
+Zhu, X., Chen, J., Gao, F., Chen, X. and Masek, J. G., 2010. An enhanced
+spatial and temporal adaptive reflectance fusion model for complex
+heterogeneous regions. Remote Sensing of Environment, 114(11), 2610-2623.
+
+Yu, Y., Renzullo, L. J., McVicar, T. R., Malone, B. P. and Tian, S., 2023.
+Generating daily 100 m resolution land surface temperature estimates
+continentally using an unbiased spatiotemporal fusion approach. Remote
+Sensing of Environment, 297, 113784.
 }

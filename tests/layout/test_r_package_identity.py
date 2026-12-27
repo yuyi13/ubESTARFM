@@ -1,12 +1,12 @@
 """
 Script: test_r_package_identity.py
-Objective: Verify lowercase R package identity while preserving ubESTARFM provenance.
-Author: Yi Yu
+Objective: Check that the R package is named ubestarfm and keeps the function of the 2023 release.
+Author: Yi Yu (with assistance from Claude)
 Created: 2026-06-21
-Last updated: 2026-06-21
-Inputs: R package metadata, generated bindings, tests, examples, CI, and README.
-Outputs: Pytest assertions for package naming and compatibility boundaries.
-Usage: python3 -m pytest tests/layout/test_r_package_identity.py -v
+Last updated: 2026-12-27
+Inputs: The metadata, sources and tests of the R package, the tutorials and the front page.
+Outputs: Pytest assertions.
+Usage: python -m pytest tests/layout/test_r_package_identity.py -v
 Dependencies: Python standard library and pytest.
 """
 
@@ -14,22 +14,22 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
+PACKAGE = ROOT / "r"
 
 PACKAGE_IDENTITY_FILES = (
-    "DESCRIPTION",
-    "NAMESPACE",
-    "src/RcppExports.cpp",
-    "tests/testthat.R",
+    "r/DESCRIPTION",
+    "r/NAMESPACE",
+    "r/src/RcppExports.cpp",
+    "r/tests/testthat.R",
     ".github/workflows/r-check.yaml",
     "CONTRIBUTING.md",
 )
 
 PACKAGE_IDENTITY_GLOBS = (
-    "R/*.R",
-    "tests/testthat/*.R",
-    "examples/R/*.R",
+    "r/R/*.R",
+    "r/tests/testthat/*.R",
+    "tutorials/*.R",
     "benchmarks/*.R",
     "tests/cross_language/*.R",
 )
@@ -45,13 +45,12 @@ FORBIDDEN_PACKAGE_IDENTITIES = (
     "_ubESTARFM_ubestarfm_",
     "R_init_ubESTARFM",
     "ubESTARFM_*.tar.gz",
-    "ubESTARFM_3.0.0.9000.tar.gz",
 )
 
 
 def test_r_package_identity_is_lowercase() -> None:
-    description = (ROOT / "DESCRIPTION").read_text()
-    namespace = (ROOT / "NAMESPACE").read_text()
+    description = (PACKAGE / "DESCRIPTION").read_text()
+    namespace = (PACKAGE / "NAMESPACE").read_text()
 
     assert description.startswith("Package: ubestarfm\n")
     assert "URL: https://github.com/yuyi13/ubESTARFM" in description
@@ -59,10 +58,10 @@ def test_r_package_identity_is_lowercase() -> None:
     assert "useDynLib(ubestarfm, .registration = TRUE)" in namespace
 
 
-def test_readme_uses_github_installation() -> None:
+def test_front_page_installs_the_r_package_from_its_folder() -> None:
     readme = (ROOT / "README.md").read_text()
 
-    assert 'remotes::install_github("yuyi13/ubESTARFM")' in readme
+    assert 'remotes::install_github("yuyi13/ubESTARFM", subdir = "r")' in readme
     assert "library(ubestarfm)" in readme
 
 
@@ -74,19 +73,15 @@ def test_maintained_files_do_not_use_the_old_package_identity() -> None:
 
     for path in sorted(set(paths)):
         text = path.read_text()
-        matches = [
-            pattern
-            for pattern in FORBIDDEN_PACKAGE_IDENTITIES
-            if pattern in text
-        ]
+        matches = [pattern for pattern in FORBIDDEN_PACKAGE_IDENTITIES if pattern in text]
         if matches:
             stale[str(path.relative_to(ROOT))] = matches
     assert stale == {}
 
 
-def test_published_names_and_artifacts_are_retained() -> None:
-    namespace = (ROOT / "NAMESPACE").read_text()
-    compatibility = (ROOT / "R" / "compat.R").read_text()
+def test_published_names_and_files_are_retained() -> None:
+    namespace = (PACKAGE / "NAMESPACE").read_text()
+    compatibility = (PACKAGE / "R" / "compat.R").read_text()
 
     assert "export(ubESTARFM)" in namespace
     assert "ubESTARFM <- function(" in compatibility

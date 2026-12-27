@@ -1,12 +1,12 @@
 # Script: testthat.R
-# Objective: Run the ubESTARFM R package test suite.
-# Author: Yi Yu
+# Objective: Run the tests of the R package ubestarfm.
+# Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-06-21
-# Inputs: Installed ubESTARFM package and tests under tests/testthat.
-# Outputs: testthat test results.
-# Usage: Rscript tests/testthat.R
-# Dependencies: R packages ubESTARFM and testthat.
+# Last updated: 2026-12-27
+# Inputs: The installed package ubestarfm and the tests in tests/testthat.
+# Outputs: The results of the tests.
+# Usage: Run by R CMD check, or from r/: Rscript tests/testthat.R
+# Dependencies: R packages testthat and ubestarfm.
 
 library(testthat)
 library(ubestarfm)

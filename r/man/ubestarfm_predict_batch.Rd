@@ -2,33 +2,40 @@
 % Please edit documentation in R/predict.R
 \name{ubestarfm_predict_batch}
 \alias{ubestarfm_predict_batch}
-\title{Predict multiple target dates}
+\title{Predict several target dates}
 \usage{
 ubestarfm_predict_batch(
   model,
   coarse_targets,
+  value_range,
   output_paths = NULL,
-  value_range = c(250, 350),
   overwrite = FALSE,
   workers = 1L
 )
 }
 \arguments{
-\item{model}{A reusable \code{ubestarfm_model}.}
+\item{model}{A model from \code{\link[=ubestarfm_train]{ubestarfm_train()}} or \code{\link[=ubestarfm_load_model]{ubestarfm_load_model()}}.}
 
-\item{coarse_targets}{A list of target raster paths or \code{SpatRaster} objects.}
+\item{coarse_targets}{A list of coarse images of the target dates: file
+paths or single-layer \code{terra::SpatRaster} objects on the grid of the
+model.}
 
-\item{output_paths}{Optional output paths, one per target.}
+\item{value_range}{Plausible range of the variable, for example
+\code{c(250, 350)} for land surface temperature in kelvin, \code{c(-1, 1)} for a
+vegetation index or \code{c(0, 10000)} for scaled reflectance. \code{"ubestarfm"}
+and \code{"estarfm"} replace a prediction at or beyond these bounds by the
+weighted mean of the similar fine pixels; \code{"estarfm"} and \code{"starfm"} also
+scale their thresholds with it.}
 
-\item{value_range}{Allowed output range before the published fallback.}
+\item{output_paths}{Optional GeoTIFF paths, one per target.}
 
-\item{overwrite}{Whether existing output files may be replaced.}
+\item{overwrite}{Whether existing files may be replaced.}
 
-\item{workers}{Number of patch workers.}
+\item{workers}{Number of threads.}
 }
 \value{
 A list of predicted \code{terra::SpatRaster} objects.
 }
 \description{
-Predict multiple target dates
+Predict several target dates
 }

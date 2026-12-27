@@ -2,7 +2,7 @@
 % Please edit documentation in R/compat.R
 \name{ubESTARFM}
 \alias{ubESTARFM}
-\title{Published ubESTARFM compatibility wrapper}
+\title{The function of the 2023 release}
 \usage{
 ubESTARFM(
   w = 25,
@@ -20,33 +20,35 @@ ubESTARFM(
 )
 }
 \arguments{
-\item{w}{Moving-window radius in pixels.}
+\item{w}{Radius of the moving window in pixels.}
 
-\item{DN_min}{Lower plausible output value.}
+\item{DN_min}{Lower plausible value of the variable.}
 
-\item{DN_max}{Upper plausible output value.}
+\item{DN_max}{Upper plausible value of the variable.}
 
-\item{patch_long}{Patch side length in pixels.}
+\item{patch_long}{Side of the patches in pixels.}
 
-\item{tmp_path}{Accepted for source compatibility; no longer used.}
+\item{tmp_path}{Accepted for compatibility and not used.}
 
 \item{out_path}{Output GeoTIFF path.}
 
-\item{method}{Either \code{"zero bias"} or \code{"baseline"}.}
+\item{method}{\code{"zero bias"} (ubESTARFM) or \code{"baseline"} (ubESTARFM without
+its bias correction, the ESTARFM baseline of Yu et al., 2023).}
 
-\item{rst_fine1}{Fine raster for reference date one.}
+\item{rst_fine1}{Fine raster of the first training date.}
 
-\item{rst_fine2}{Fine raster for reference date two.}
+\item{rst_fine2}{Fine raster of the second training date.}
 
-\item{rst_coarse1}{Coarse raster for reference date one.}
+\item{rst_coarse1}{Coarse raster of the first training date.}
 
-\item{rst_coarse2}{Coarse raster for reference date two.}
+\item{rst_coarse2}{Coarse raster of the second training date.}
 
-\item{rst_coarse0}{Coarse raster for the prediction date.}
+\item{rst_coarse0}{Coarse raster of the target date.}
 }
 \value{
 A predicted \code{terra::SpatRaster}.
 }
 \description{
-Published ubESTARFM compatibility wrapper
+Keeps scripts written for ubESTARFM v2 working. New code should call
+\code{\link[=ubestarfm_train]{ubestarfm_train()}} once and \code{\link[=ubestarfm_predict]{ubestarfm_predict()}} for every target date.
 }

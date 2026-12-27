@@ -4,9 +4,19 @@
 \name{ubestarfm-package}
 \alias{ubestarfm}
 \alias{ubestarfm-package}
-\title{ubestarfm package}
+\title{ubestarfm: unbiased spatiotemporal fusion of coarse and fine images}
 \description{
-Trains reusable reference-pair models and predicts fine-resolution land surface temperature using the unbiased ESTARFM algorithm.
+Fuses frequent coarse images with occasional fine images into a fine image
+for every date with a coarse image. The package provides ubESTARFM
+(Yu et al., 2023), which corrects the bias between the two sensors locally,
+beside the two earlier methods of its family, ESTARFM (Zhu et al., 2010)
+and STARFM (Gao et al., 2006), and two ways to fill gaps in an image time
+series. The Python package of the same name runs on the same C++ kernel
+and gives the same numbers.
+}
+\details{
+Start with \code{\link[=ubestarfm_train]{ubestarfm_train()}} and \code{\link[=ubestarfm_predict]{ubestarfm_predict()}};
+\code{\link[=ubestarfm_example_data]{ubestarfm_example_data()}} returns five example images.
 }
 \seealso{
 Useful links:
@@ -17,7 +27,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Yi Yu \email{yi.yu1@anu.edu.au}
+\strong{Maintainer}: Yi Yu \email{yi.yu1@sydney.edu.au} (\href{https://orcid.org/0000-0002-1140-2713}{ORCID})
 
 }
 \keyword{internal}
