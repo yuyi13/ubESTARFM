@@ -15,3 +15,12 @@ ubestarfm_validate_geometry(rasters)
 \description{
 Check that rasters share one grid
 }
+\examples{
+images <- ubestarfm_example_data()
+rasters <- lapply(images, terra::rast)
+isTRUE(ubestarfm_validate_geometry(rasters))
+
+# A raster on another grid stops with an error.
+shifted <- terra::shift(rasters$fine_1, dx = 0.01)
+try(ubestarfm_validate_geometry(list(rasters$fine_1, shifted)))
+}

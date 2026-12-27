@@ -2,7 +2,7 @@
 # Objective: Define, check, print, save and load trained fusion models.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: Training images, similar pixels, thresholds, spatial metadata and options.
 # Outputs: Validated objects of class ubestarfm_model, and RDS files.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
@@ -44,6 +44,16 @@ new_ubestarfm_model <- function(
 #' @param model An object expected to inherit from `ubestarfm_model`.
 #'
 #' @return The model, invisibly, when it is valid.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' model <- ubestarfm_train(
+#'   images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+#'   window_radius = 3L
+#' )
+#' ubestarfm_validate_model(model)
+#'
+#' # An object of another class stops with an error.
+#' try(ubestarfm_validate_model(list()))
 #' @export
 ubestarfm_validate_model <- function(model) {
   if (!inherits(model, "ubestarfm_model")) {
@@ -131,6 +141,16 @@ print.ubestarfm_model <- function(x, ...) {
 #' @param compress Compression passed to [saveRDS()].
 #'
 #' @return The normalised output path, invisibly.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' model <- ubestarfm_train(
+#'   images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+#'   window_radius = 3L
+#' )
+#' path <- tempfile(fileext = ".rds")
+#' ubestarfm_save_model(model, path)
+#' file.exists(path)
+#' unlink(path)
 #' @export
 ubestarfm_save_model <- function(model, path, compress = TRUE) {
   ubestarfm_validate_model(model)
@@ -143,6 +163,19 @@ ubestarfm_save_model <- function(model, path, compress = TRUE) {
 #' @param path Path of a model saved by [ubestarfm_save_model()].
 #'
 #' @return A checked `ubestarfm_model`.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' model <- ubestarfm_train(
+#'   images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+#'   window_radius = 3L
+#' )
+#' path <- tempfile(fileext = ".rds")
+#' ubestarfm_save_model(model, path)
+#'
+#' # The loaded model predicts as the trained one.
+#' restored <- ubestarfm_load_model(path)
+#' identical(restored, model)
+#' unlink(path)
 #' @export
 ubestarfm_load_model <- function(path) {
   model <- readRDS(path)

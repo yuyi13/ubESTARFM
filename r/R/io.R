@@ -2,7 +2,7 @@
 # Objective: Read, check and write single-layer rasters, and locate the example images.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: Raster paths, SpatRaster objects, matrices and raster templates.
 # Outputs: Raster values as matrices, SpatRaster objects and GeoTIFFs.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
@@ -41,6 +41,10 @@ ubestarfm_example_data <- function() {
 #'
 #' @return A list with the raster and its values as a matrix of rows by
 #'   columns.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' fine <- ubestarfm_read_raster(images$fine_1)
+#' dim(fine$values)
 #' @export
 ubestarfm_read_raster <- function(x, name = deparse(substitute(x))) {
   raster <- if (inherits(x, "SpatRaster")) {
@@ -68,6 +72,14 @@ ubestarfm_read_raster <- function(x, name = deparse(substitute(x))) {
 #' @param rasters A list of `terra::SpatRaster` objects.
 #'
 #' @return `TRUE`, invisibly, when all grids match.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' rasters <- lapply(images, terra::rast)
+#' isTRUE(ubestarfm_validate_geometry(rasters))
+#'
+#' # A raster on another grid stops with an error.
+#' shifted <- terra::shift(rasters$fine_1, dx = 0.01)
+#' try(ubestarfm_validate_geometry(list(rasters$fine_1, shifted)))
 #' @export
 ubestarfm_validate_geometry <- function(rasters) {
   if (length(rasters) < 2L) {

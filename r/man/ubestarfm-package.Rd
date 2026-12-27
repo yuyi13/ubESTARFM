@@ -18,6 +18,16 @@ and gives the same numbers.
 Start with \code{\link[=ubestarfm_train]{ubestarfm_train()}} and \code{\link[=ubestarfm_predict]{ubestarfm_predict()}};
 \code{\link[=ubestarfm_example_data]{ubestarfm_example_data()}} returns five example images.
 }
+\examples{
+images <- ubestarfm_example_data()
+model <- ubestarfm_train(
+  images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+  window_radius = 3L
+)
+fused <- ubestarfm_predict(model, images$coarse_target, value_range = c(250, 350))
+fused
+
+}
 \seealso{
 Useful links:
 \itemize{

@@ -39,3 +39,19 @@ A list of predicted \code{terra::SpatRaster} objects.
 \description{
 Predict several target dates
 }
+\examples{
+images <- ubestarfm_example_data()
+model <- ubestarfm_train(
+  images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+  window_radius = 3L
+)
+
+# One model predicts every target date, here on two threads.
+fused <- ubestarfm_predict_batch(
+  model,
+  list(images$coarse_target, images$coarse_2),
+  value_range = c(250, 350),
+  workers     = 2L
+)
+fused[[1]]
+}

@@ -50,3 +50,13 @@ A list of predicted \code{terra::SpatRaster} objects.
 \description{
 Train once and predict a batch of target dates
 }
+\examples{
+images <- ubestarfm_example_data()
+fused <- ubestarfm_fit_predict_batch(
+  images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+  coarse_targets = list(images$coarse_target, images$coarse_2),
+  value_range    = c(250, 350),
+  window_radius  = 3L
+)
+length(fused)
+}

@@ -6,11 +6,13 @@ Authors@R: person("Yi", "Yu", email = "yi.yu1@sydney.edu.au", role = c("aut", "c
     comment = c(ORCID = "0000-0002-1140-2713"))
 Description: Fuses frequent coarse images with occasional fine images into a
     fine image for every date with a coarse image. Provides the unbiased
-    ESTARFM of Yu et al. (2023) <doi:10.1016/j.rse.2023.113784>, which
-    corrects the bias between the two sensors locally, beside ESTARFM
-    (Zhu et al., 2010) <doi:10.1016/j.rse.2010.05.032> and STARFM
-    (Gao et al., 2006) <doi:10.1109/TGRS.2006.872081>, and fills gaps in
-    image time series by linear interpolation or a Savitzky-Golay filter.
+    Enhanced Spatial and Temporal Adaptive Reflectance Fusion Model
+    (ubESTARFM) of Yu et al. (2023) <doi:10.1016/j.rse.2023.113784>, which
+    corrects the bias between the two sensors locally, beside the two
+    earlier methods of its family, ESTARFM of Zhu et al. (2010)
+    <doi:10.1016/j.rse.2010.05.032> and STARFM of Gao et al. (2006)
+    <doi:10.1109/TGRS.2006.872081>. Fills gaps in image time series by
+    linear interpolation or a Savitzky-Golay filter.
 License: MIT + file LICENSE
 URL: https://github.com/yuyi13/ubESTARFM
 BugReports: https://github.com/yuyi13/ubESTARFM/issues

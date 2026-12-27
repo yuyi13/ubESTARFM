@@ -15,3 +15,14 @@ The model, invisibly, when it is valid.
 \description{
 Check a fusion model
 }
+\examples{
+images <- ubestarfm_example_data()
+model <- ubestarfm_train(
+  images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+  window_radius = 3L
+)
+ubestarfm_validate_model(model)
+
+# An object of another class stops with an error.
+try(ubestarfm_validate_model(list()))
+}

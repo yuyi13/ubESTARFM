@@ -2,7 +2,7 @@
 # Objective: Describe the package and register its compiled code.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: The compiled symbols of the kernel.
 # Outputs: The registration of the package namespace.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
@@ -20,6 +20,15 @@
 #'
 #' Start with [ubestarfm_train()] and [ubestarfm_predict()];
 #' [ubestarfm_example_data()] returns five example images.
+#'
+#' @examples
+#' images <- ubestarfm_example_data()
+#' model <- ubestarfm_train(
+#'   images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+#'   window_radius = 3L
+#' )
+#' fused <- ubestarfm_predict(model, images$coarse_target, value_range = c(250, 350))
+#' fused
 #'
 #' @useDynLib ubestarfm, .registration = TRUE
 #' @importFrom Rcpp evalCpp

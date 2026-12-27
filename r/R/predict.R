@@ -2,7 +2,7 @@
 # Objective: Predict the fine image of one or more target dates with a fusion model.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: A fusion model, coarse target rasters, the value range and output paths.
 # Outputs: Predicted matrices, SpatRaster objects and GeoTIFFs.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
@@ -160,6 +160,21 @@ ubestarfm_template_from_model <- function(model) {
 #' @param workers Number of threads.
 #'
 #' @return A list of predicted `terra::SpatRaster` objects.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' model <- ubestarfm_train(
+#'   images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+#'   window_radius = 3L
+#' )
+#'
+#' # One model predicts every target date, here on two threads.
+#' fused <- ubestarfm_predict_batch(
+#'   model,
+#'   list(images$coarse_target, images$coarse_2),
+#'   value_range = c(250, 350),
+#'   workers     = 2L
+#' )
+#' fused[[1]]
 #' @export
 ubestarfm_predict_batch <- function(
   model,
@@ -262,6 +277,15 @@ ubestarfm_predict <- function(
 #'   `window_radius`, `patch_size` and the options of the method.
 #'
 #' @return A list of predicted `terra::SpatRaster` objects.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' fused <- ubestarfm_fit_predict_batch(
+#'   images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+#'   coarse_targets = list(images$coarse_target, images$coarse_2),
+#'   value_range    = c(250, 350),
+#'   window_radius  = 3L
+#' )
+#' length(fused)
 #' @export
 ubestarfm_fit_predict_batch <- function(
   fine_1,

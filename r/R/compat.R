@@ -2,7 +2,7 @@
 # Objective: Keep the function of the 2023 release, ubESTARFM(), working on the new kernel.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: The arguments of the 2023 function and five rasters.
 # Outputs: A fine-resolution SpatRaster and a GeoTIFF.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
@@ -28,6 +28,24 @@
 #' @param rst_coarse0 Coarse raster of the target date.
 #'
 #' @return A predicted `terra::SpatRaster`.
+#' @examples
+#' images <- ubestarfm_example_data()
+#' out_path <- tempfile(fileext = ".tif")
+#'
+#' # A small window keeps the example fast; the default is 25.
+#' lst <- ubESTARFM(
+#'   w           = 3,
+#'   DN_min      = 250,
+#'   DN_max      = 350,
+#'   out_path    = out_path,
+#'   rst_fine1   = terra::rast(images$fine_1),
+#'   rst_fine2   = terra::rast(images$fine_2),
+#'   rst_coarse1 = terra::rast(images$coarse_1),
+#'   rst_coarse2 = terra::rast(images$coarse_2),
+#'   rst_coarse0 = terra::rast(images$coarse_target)
+#' )
+#' lst
+#' unlink(out_path)
 #' @export
 ubESTARFM <- function(
   w = 25,

@@ -18,3 +18,8 @@ columns.
 \description{
 Read one raster layer
 }
+\examples{
+images <- ubestarfm_example_data()
+fine <- ubestarfm_read_raster(images$fine_1)
+dim(fine$values)
+}

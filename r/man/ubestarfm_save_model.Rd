@@ -19,3 +19,14 @@ The normalised output path, invisibly.
 \description{
 Save a fusion model
 }
+\examples{
+images <- ubestarfm_example_data()
+model <- ubestarfm_train(
+  images$fine_1, images$fine_2, images$coarse_1, images$coarse_2,
+  window_radius = 3L
+)
+path <- tempfile(fileext = ".rds")
+ubestarfm_save_model(model, path)
+file.exists(path)
+unlink(path)
+}

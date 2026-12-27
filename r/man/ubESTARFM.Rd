@@ -52,3 +52,22 @@ A predicted \code{terra::SpatRaster}.
 Keeps scripts written for ubESTARFM v2 working. New code should call
 \code{\link[=ubestarfm_train]{ubestarfm_train()}} once and \code{\link[=ubestarfm_predict]{ubestarfm_predict()}} for every target date.
 }
+\examples{
+images <- ubestarfm_example_data()
+out_path <- tempfile(fileext = ".tif")
+
+# A small window keeps the example fast; the default is 25.
+lst <- ubESTARFM(
+  w           = 3,
+  DN_min      = 250,
+  DN_max      = 350,
+  out_path    = out_path,
+  rst_fine1   = terra::rast(images$fine_1),
+  rst_fine2   = terra::rast(images$fine_2),
+  rst_coarse1 = terra::rast(images$coarse_1),
+  rst_coarse2 = terra::rast(images$coarse_2),
+  rst_coarse0 = terra::rast(images$coarse_target)
+)
+lst
+unlink(out_path)
+}
