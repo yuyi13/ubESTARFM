@@ -1,3 +1,13 @@
+# Script: step1.1_process_ozflux_rse_version.R
+# Objective: Convert the longwave radiation of the OzFlux towers to in-situ LST as in the paper, with local daylight saving time.
+# Author: Yi Yu
+# Created: 2023-11-05
+# Last updated: 2026-12-24
+# Inputs: OzFlux Level 3 files (read online); study_sites.csv
+# Outputs: <site>_lst.csv, released as 0_FluxTower_LST/RSE_version in the data record
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: foreach, doParallel, itertools; function_SetupForGraphics.R (https://github.com/LuigiJR/SpectralAnalysis)
+
 # *************************************************************************************************** #
 # This is the ozflux processing script used in our RSE paper                                          #
 # which used a temporal window to filter in-situ lst data, and considered local daylight saving zones #

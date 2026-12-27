@@ -1,3 +1,13 @@
+# Script: step2.1_process_modis_lst.R
+# Objective: Mosaic daytime MODIS LST and view time (MOD11A1) over Australia and project them to a 0.01 degree grid.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: MOD11A1 HDF tiles
+# Outputs: MOD11A1_LST_daytime_<date>.tif; MOD11A1_LST_viewtime_<date>.tif
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: raster, gdalUtils, foreach, doParallel
+
 # this script is to process the MODIS LST data downloaded from NASA LPDAAC
 # no runable code here, just for reference
 

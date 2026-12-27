@@ -1,3 +1,13 @@
+# Script: step4.3_evaluate_against_ecostress.R
+# Objective: Calculate pixelwise bias, ubRMSE and R against the ECOSTRESS scenes.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: ECOSTRESS LST of step 2.5; LST of steps 2.1 and 3.1
+# Outputs: ecostress_metrics.csv
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: stringr, raster; function_SetupForGraphics.R (https://github.com/LuigiJR/SpectralAnalysis)
+
 # this script is to derive pixelwise metrics against ecostress scenes
 # no runable code here, just for reference
 

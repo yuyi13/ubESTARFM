@@ -1,0 +1,13 @@
+sitename,lat,lon,timezone,standard_timezone,climate,landcover,xmn,xmx,ymn,ymx
+Boyagin,-32.4771,116.9386,Australia/Perth,Australia/Perth,semi-arid,bare,116.5,117.5,-32.6,-31.6
+Calperum,-34.0027,140.5877,Australia/Adelaide,Australia/Darwin,semi-arid,vege,139.7,140.7,-34.8,-33.8
+CumberlandPlain,-33.6152,150.7236,Australia/Sydney,Australia/Brisbane,subtropical,vege,150.0,151.0,-34.0,-33.0
+Gingin,-31.3764,115.715,Australia/Perth,Australia/Perth,oceanic,vege,115.7,116.7,-32.0,-31.0
+GreatWesternWoodlands,-30.1913,120.6541,Australia/Perth,Australia/Perth,semi-arid,vege,120.3,121.3,-30.4,-29.4
+Ridgefield,-32.5061,116.9668,Australia/Perth,Australia/Perth,semi-arid,bare,116.5,117.5,-32.6,-31.6
+Samford,-27.3881,152.877,Australia/Brisbane,Australia/Brisbane,subtropical,vege,152.2,153.2,-28.0,-27.0
+Tumbarumba,-35.6566,148.1517,Australia/Sydney,Australia/Brisbane,oceanic,vege,147.5,148.5,-36.4,-35.4
+Warra,-43.095,146.6545,Australia/Hobart,Australia/Brisbane,temperate,vege,146.2,147.2,-43.5,-42.5
+Whroo,-36.6732,145.0294,Australia/Melbourne,Australia/Brisbane,temperate,vege,144.2,145.2,-36.8,-35.8
+WombatStateForest,-37.4222,144.0944,Australia/Melbourne,Australia/Brisbane,temperate,vege,143.5,144.5,-38.0,-37.0
+Yanco,-34.9893,146.2907,Australia/Sydney,Australia/Brisbane,semi-arid,bare,146.0,147.0,-35.3,-34.3

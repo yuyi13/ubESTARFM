@@ -1,3 +1,13 @@
+# Script: step2.5_mask_ecostress_clouds.R
+# Objective: Mask clouds in ECOSTRESS LST with the cloud product.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: ECOSTRESS LST of step 2.4; ECOSTRESS cloud masks (HDF5)
+# Outputs: ECOSTRESS_LST_<time>.tif
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: stringr, ncdf4, foreach, doParallel, raster
+
 # this script is to mask out the ECOSTRESS LST data using the cloud mask data
 # no runable code here, just for reference
 

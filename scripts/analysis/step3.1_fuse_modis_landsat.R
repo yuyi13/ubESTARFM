@@ -1,3 +1,13 @@
+# Script: step3.1_fuse_modis_landsat.R
+# Objective: Select the training pairs and fuse MODIS with Landsat LST to daily 100 m with ESTARFM and ubESTARFM.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: MODIS LST of step 2.1; Landsat LST of step 2.3; study_sites.csv
+# Outputs: Daily fused LST per region (GeoTIFF)
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: stringr, foreach, doParallel, raster, ImageFusion (https://github.com/JohMast/ImageFusion); legacy/ubESTARFM.R
+
 # this script is to perform the (ub)ESTARFM to fuse MODIS and Landsat LST data
 # no runable code here, just for reference
 

@@ -1,3 +1,13 @@
+# Script: step4.1_extract_lst_time_series.R
+# Objective: Extract the LST of every product at the towers and pair it with in-situ LST.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: In-situ LST of step 1.1; LST of steps 2.1 and 3.1
+# Outputs: <site>_validation.csv
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: foreach, doParallel, raster; function_SetupForGraphics.R (https://github.com/LuigiJR/SpectralAnalysis)
+
 # this script is to extract LST time series for evaluations
 # no runable code here, just for reference
 

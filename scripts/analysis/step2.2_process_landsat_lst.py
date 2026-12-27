@@ -1,3 +1,15 @@
+"""
+Script: step2.2_process_landsat_lst.py
+Objective: Calculate Landsat 8 LST with a split-window algorithm.
+Author: Yi Yu
+Created: 2023-11-03
+Last updated: 2026-12-24
+Inputs: Landsat 8 scenes (tar archives)
+Outputs: Landsat LST per scene (GeoTIFF)
+Usage: Reference only; the inputs are not in this repository
+Dependencies: numpy, pandas, rasterio, pylandtemp
+"""
+
 # this script is to calculate lst from Landsat data using split window algorithm
 # no runable code here, just for reference
 

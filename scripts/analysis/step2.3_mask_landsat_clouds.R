@@ -1,3 +1,13 @@
+# Script: step2.3_mask_landsat_clouds.R
+# Objective: Mask clouds and cloud shadows in Landsat LST with the Fmask layer.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: Landsat LST of step 2.2; Fmask layers
+# Outputs: Landsat_LST_cloudrm_<date>.tif
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: stringr, foreach, doParallel, raster
+
 # this script is to remove cloud of Landsat images
 # no runable code here, just for reference
 

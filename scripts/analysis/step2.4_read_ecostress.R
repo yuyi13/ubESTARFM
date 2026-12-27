@@ -1,3 +1,13 @@
+# Script: step2.4_read_ecostress.R
+# Objective: Convert ECOSTRESS LST swaths to georeferenced rasters.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: ECOSTRESS LST and geolocation files (HDF5)
+# Outputs: ECOSTRESS LST per scene (GeoTIFF)
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: raster, ncdf4, stringr, foreach, doParallel
+
 # this script is to read ECOSTRESS LST data and convert it to tiff files
 # no runable code here, just for reference
 

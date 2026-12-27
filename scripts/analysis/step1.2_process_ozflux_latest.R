@@ -1,3 +1,13 @@
+# Script: step1.2_process_ozflux_latest.R
+# Objective: Convert the longwave radiation of the OzFlux towers to in-situ LST, always in local standard time and with the time steps stated in seconds.
+# Author: Yi Yu
+# Created: 2023-11-05
+# Last updated: 2026-12-24
+# Inputs: OzFlux Level 3 files (read online); 0_study_sites.csv
+# Outputs: <site>_lst.csv, released as 0_FluxTower_LST/latest in the data record
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: foreach, doParallel, itertools, lubridate; function_SetupForGraphics.R (https://github.com/LuigiJR/SpectralAnalysis)
+
 # This is the updated ozflux processing script which always uses the local standard time 
 # and expilctly claims the 'second' timestep in the TOI (time of interests)
 

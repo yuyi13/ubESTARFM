@@ -1,3 +1,13 @@
+# Script: step4.2_evaluate_against_insitu.R
+# Objective: Calculate bias, ubRMSE and R against in-situ LST for Tables 4 to 6 of the paper.
+# Author: Yi Yu
+# Created: 2023-11-03
+# Last updated: 2026-12-24
+# Inputs: <site>_validation.csv of step 4.1; training pairs of step 3.1
+# Outputs: Tables of metrics (CSV)
+# Usage: Reference only; the inputs are not in this repository
+# Dependencies: stringr
+
 # this script is about how we calculated metrics for the paper
 # no runable code here, just for reference
 # the tables indicated in this script are available from the paper
