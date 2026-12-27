@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 (in development)
+## 3.0.0 (28 December 2026)
 
 ### Methods
 

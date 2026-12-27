@@ -1,7 +1,7 @@
 Package: ubestarfm
 Type: Package
 Title: Unbiased Spatiotemporal Fusion of Coarse and Fine Satellite Images
-Version: 3.0.0.9000
+Version: 3.0.0
 Authors@R: person("Yi", "Yu", email = "yi.yu.phd@gmail.com", role = c("aut", "cre"),
     comment = c(ORCID = "0000-0002-1140-2713"))
 Description: Fuses frequent coarse images with occasional fine images into a

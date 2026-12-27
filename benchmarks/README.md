@@ -11,7 +11,7 @@ Both take `--output-dir DIR`, `--workers N` (threads, default 4) and `--repeats 
 
 ## Results of 27 December 2026
 
-Apple M3 Pro, macOS; Python 3.12.12 with NumPy 2.4.2, and R 4.5.2 with `terra` 1.8.93; version 3.0.0 in development.
+Apple M3 Pro, macOS; Python 3.12.12 with NumPy 2.4.2, and R 4.5.2 with `terra` 1.8.93; version 3.0.0.
 
 | Method | Threads | Training (s) | One date (s) | Three dates (s) | Model in memory (MB) |
 |---|---|---|---|---|---|

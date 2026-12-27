@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ubestarfm"
-version = "3.0.0.dev0"
+version = "3.0.0"
 description = "Unbiased spatiotemporal fusion of coarse and fine satellite images, with STARFM and ESTARFM"
 readme = { file = "docs/pypi.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
