@@ -2,7 +2,7 @@
 # Objective: Check the predictions of the three methods on small scenes.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-12-27
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: Small fixtures and synthetic scenes.
 # Outputs: testthat assertions.
 # Usage: Rscript -e 'testthat::test_file("r/tests/testthat/test-predict.R", package = "ubestarfm")'
@@ -139,7 +139,7 @@ test_that("single, batch and threaded predictions are identical", {
       model,
       list(scene$target, scene$target + 1),
       lst_range,
-      workers = 3L
+      workers = 2L
     )
     single <- ubestarfm:::ubestarfm_predict_arrays(model, list(scene$target + 1), lst_range)
     expect_identical(batch[[2L]], single[[1L]], info = method)

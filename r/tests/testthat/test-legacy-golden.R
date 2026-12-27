@@ -2,7 +2,7 @@
 # Objective: Check that ubESTARFM in R reproduces the fused image of the 2023 release.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: The example images and tests/fixtures/legacy/fused_result.tif of the repository.
 # Outputs: testthat assertions.
 # Usage: Rscript -e 'testthat::test_file("r/tests/testthat/test-legacy-golden.R", package = "ubestarfm")'
@@ -17,12 +17,12 @@ test_that("ubESTARFM matches the published fused image", {
   skip_if_not(file.exists(legacy_path), "The published image is in the repository only.")
 
   images <- ubestarfm_example_data()
-  model <- train_example_model(workers = 4L)
+  model <- train_example_model(workers = 2L)
   modern <- ubestarfm_predict(
     model,
     images$coarse_target,
     value_range = lst_range,
-    workers = 4L
+    workers = 2L
   )
   legacy <- terra::rast(legacy_path)
 
