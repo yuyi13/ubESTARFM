@@ -28,5 +28,7 @@ fused <- ubestarfm_predict(model, images$coarse_target, value_range = c(250, 350
 Rscript -e 'Rcpp::compileAttributes("r")'
 Rscript -e 'roxygen2::roxygenise("r")'
 R CMD build r
-R CMD check --no-manual ubestarfm_*.tar.gz
+R CMD check --no-manual --as-cran ubestarfm_*.tar.gz
 ```
+
+The package keeps to the rules of CRAN: the check gives no warning, every help page has an example, and the tests and examples use two threads at most (`workers`).

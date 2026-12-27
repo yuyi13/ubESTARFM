@@ -19,6 +19,7 @@
 - `example_data()` and `ubestarfm_example_data()` return the example images, which are installed with both packages.
 - Both packages read files of whole numbers and files with a scale and an offset as their physical values, and take 2 grids as one when their corners differ by less than a tenth of a pixel.
 - The R function of the 2023 release, `ubESTARFM()`, keeps working with its arguments.
+- Every help page of the R package has an example, and its tests and examples run on 2 threads at most, as CRAN requires.
 
 ### Repository
 
@@ -28,7 +29,7 @@
 - Preserved the published R code and its files in `legacy/`, with checksums.
 - Removed the OzFlux tables; they are part of the [data record](https://doi.org/10.25919/rrpg-m948).
 - Added the RECAP front page, `CITATION.cff` and `README.pdf`.
-- Added workflows that test the Python package on Linux, macOS and Windows, check the R package, compare both languages, and build the wheels.
+- Added workflows that test the Python package on Linux, macOS and Windows, check the R package with the settings of CRAN on the same systems and on the development version of R, compare both languages, and build the wheels.
 
 ## 2.0.0 (23 November 2023)
 

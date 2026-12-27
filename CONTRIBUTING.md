@@ -28,8 +28,10 @@ R:
 Rscript -e 'Rcpp::compileAttributes("r")'
 Rscript -e 'roxygen2::roxygenise("r")'
 R CMD build r
-R CMD check --no-manual ubestarfm_*.tar.gz
+R CMD check --no-manual --as-cran ubestarfm_*.tar.gz
 ```
+
+The R package keeps to the rules of CRAN: the check gives no warning, every help page has an example, and the tests and examples use two threads at most (`workers`).
 
 With both packages installed (`R CMD INSTALL r`), `python -m pytest tests -v` also compares R with Python and runs the R tutorials. After a change to the kernel, install both packages again, which compiles it; the tests otherwise run the kernel of the last installation.
 

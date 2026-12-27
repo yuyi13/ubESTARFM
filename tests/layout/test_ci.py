@@ -3,7 +3,7 @@ Script: test_ci.py
 Objective: Check that the CI workflows cover both packages, their agreement, the wheels and the published files.
 Author: Yi Yu (with assistance from Claude)
 Created: 2026-06-21
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 Inputs: The GitHub Actions workflow files.
 Outputs: Pytest assertions.
 Usage: python -m pytest tests/layout/test_ci.py -v
@@ -39,9 +39,19 @@ def test_python_workflow_builds_tests_and_checks_the_copies() -> None:
 
 def test_r_workflow_checks_the_package_in_its_folder_and_the_published_files() -> None:
     text = read("r-check.yaml")
-    assert "r-version: release" in text
+    # The release of R on three systems, and its development version on Linux.
+    for row in (
+        "{os: ubuntu-latest, r: release}",
+        "{os: ubuntu-latest, r: devel, http-user-agent: release}",
+        "{os: macos-latest, r: release}",
+        "{os: windows-latest, r: release}",
+    ):
+        assert row in text, row
+    assert "r-version: ${{ matrix.r }}" in text
     assert "R CMD build r" in text
-    assert "R CMD check" in text and "ubestarfm_*.tar.gz" in text
+    assert "R CMD check --no-manual --as-cran ubestarfm_*.tar.gz" in text
+    # R CMD check ends without an error status on a warning; the workflow stops on one.
+    assert "*ERROR*|*WARNING*) exit 1" in text
     assert "sha256sum -c legacy/SHA256SUMS" in text
     assert '"legacy", "scripts", "tutorials", "benchmarks"' in text
 
