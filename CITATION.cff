@@ -6,6 +6,18 @@ authors:
   - family-names: Yu
     given-names: Yi
     orcid: "https://orcid.org/0000-0002-1140-2713"
+  - family-names: Renzullo
+    given-names: "Luigi J."
+    orcid: "https://orcid.org/0000-0003-3056-4109"
+  - family-names: McVicar
+    given-names: "Tim R."
+    orcid: "https://orcid.org/0000-0002-0877-8285"
+  - family-names: Malone
+    given-names: "Brendan P."
+    orcid: "https://orcid.org/0000-0002-0473-8518"
+  - family-names: Tian
+    given-names: Siyuan
+    orcid: "https://orcid.org/0000-0002-7688-0249"
 repository-code: "https://github.com/yuyi13/ubESTARFM"
 url: "https://github.com/yuyi13/ubESTARFM"
 doi: "10.5281/zenodo.8017282"
@@ -32,6 +44,7 @@ preferred-citation:
       orcid: "https://orcid.org/0000-0003-3056-4109"
     - family-names: McVicar
       given-names: "Tim R."
+      orcid: "https://orcid.org/0000-0002-0877-8285"
     - family-names: Malone
       given-names: "Brendan P."
       orcid: "https://orcid.org/0000-0002-0473-8518"
