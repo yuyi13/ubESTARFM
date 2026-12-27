@@ -62,14 +62,19 @@ def run(command: list[str], output_directory: Path) -> str:
     environment["PYTHONPATH"] = os.pathsep.join(
         [str(ROOT), environment.get("PYTHONPATH", "")]
     ).rstrip(os.pathsep)
+    # Python writes UTF-8 on every system, Windows included.
+    environment["PYTHONUTF8"] = "1"
     completed = subprocess.run(
         [*command, "--output-dir", str(output_directory), "--workers", "2", "--quick"],
         cwd=ROOT,
         env=environment,
-        check=True,
+        check=False,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
+    # The end of the error output names the cause in the test report.
+    assert completed.returncode == 0, completed.stderr[-2000:]
     return completed.stdout
 
 
@@ -82,7 +87,7 @@ def assert_rasters(output_directory: Path, names: list[str]) -> None:
 
 
 def test_every_tutorial_has_a_page_and_both_scripts() -> None:
-    index = (TUTORIALS / "README.md").read_text()
+    index = (TUTORIALS / "README.md").read_text(encoding="utf-8")
     for name in RASTERS:
         for suffix in (".md", ".py", ".R"):
             assert (TUTORIALS / f"{name}{suffix}").exists(), f"{name}{suffix}"

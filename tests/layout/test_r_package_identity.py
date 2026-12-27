@@ -49,8 +49,8 @@ FORBIDDEN_PACKAGE_IDENTITIES = (
 
 
 def test_r_package_identity_is_lowercase() -> None:
-    description = (PACKAGE / "DESCRIPTION").read_text()
-    namespace = (PACKAGE / "NAMESPACE").read_text()
+    description = (PACKAGE / "DESCRIPTION").read_text(encoding="utf-8")
+    namespace = (PACKAGE / "NAMESPACE").read_text(encoding="utf-8")
 
     assert description.startswith("Package: ubestarfm\n")
     assert "URL: https://github.com/yuyi13/ubESTARFM" in description
@@ -59,7 +59,7 @@ def test_r_package_identity_is_lowercase() -> None:
 
 
 def test_front_page_installs_the_r_package_from_its_folder() -> None:
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
     assert 'remotes::install_github("yuyi13/ubESTARFM", subdir = "r")' in readme
     assert "library(ubestarfm)" in readme
@@ -72,7 +72,7 @@ def test_maintained_files_do_not_use_the_old_package_identity() -> None:
         paths.extend(ROOT.glob(pattern))
 
     for path in sorted(set(paths)):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         matches = [pattern for pattern in FORBIDDEN_PACKAGE_IDENTITIES if pattern in text]
         if matches:
             stale[str(path.relative_to(ROOT))] = matches
@@ -80,8 +80,8 @@ def test_maintained_files_do_not_use_the_old_package_identity() -> None:
 
 
 def test_published_names_and_files_are_retained() -> None:
-    namespace = (PACKAGE / "NAMESPACE").read_text()
-    compatibility = (PACKAGE / "R" / "compat.R").read_text()
+    namespace = (PACKAGE / "NAMESPACE").read_text(encoding="utf-8")
+    compatibility = (PACKAGE / "R" / "compat.R").read_text(encoding="utf-8")
 
     assert "export(ubESTARFM)" in namespace
     assert "ubESTARFM <- function(" in compatibility

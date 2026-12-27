@@ -1,3 +1,6 @@
+# Text files keep Unix line endings on every system, Windows included.
+* text=auto eol=lf
+
 # The published files and the test fixtures are compared byte for byte, so
 # Git leaves their line endings as they are on every system.
 legacy/** -text

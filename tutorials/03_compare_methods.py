@@ -69,7 +69,7 @@ def main() -> None:
         spread = np.nanstd(values)
         print(f"{name:<10} {mean:>9.2f} {offset:>22.2f} {spread:>7.2f}")
         lines.append(f"{method},{mean:.4f},{offset:.4f},{spread:.4f}")
-    (args.output_dir / "03_summary.csv").write_text("\n".join(lines) + "\n")
+    (args.output_dir / "03_summary.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     if tutorial_figures.matplotlib_is_available():
         figure = tutorial_figures.draw_maps(

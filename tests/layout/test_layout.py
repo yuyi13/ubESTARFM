@@ -96,17 +96,17 @@ def test_the_r_package_holds_current_copies() -> None:
 
 def test_versions_agree() -> None:
     version = re.search(
-        r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.MULTILINE
+        r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE
     )[1]
     module = re.search(
-        r'__version__ = "([^"]+)"', (ROOT / "ubestarfm" / "_version.py").read_text()
+        r'__version__ = "([^"]+)"', (ROOT / "ubestarfm" / "_version.py").read_text(encoding="utf-8")
     )[1]
     description = re.search(
-        r"^Version: (\S+)", (ROOT / "r" / "DESCRIPTION").read_text(), re.MULTILINE
+        r"^Version: (\S+)", (ROOT / "r" / "DESCRIPTION").read_text(encoding="utf-8"), re.MULTILINE
     )[1]
     kernel = re.search(
         r'kKernelVersion = "([^"]+)"',
-        (ROOT / "cpp" / "include" / "ubestarfm" / "common.hpp").read_text(),
+        (ROOT / "cpp" / "include" / "ubestarfm" / "common.hpp").read_text(encoding="utf-8"),
     )[1]
 
     assert version == module
@@ -126,7 +126,7 @@ def test_every_paper_figure_has_a_source() -> None:
 
 def test_figure_source_data_are_documented() -> None:
     folder = ROOT / "scripts" / "figures" / "source_data"
-    guide = (folder / "README.md").read_text()
+    guide = (folder / "README.md").read_text(encoding="utf-8")
     names = [path.name for path in folder.iterdir() if path.suffix in {".csv", ".tif"}]
     groups = [
         re.escape(name).replace(r"\{", "(").replace(r"\}", ")").replace(",", "|")
@@ -138,7 +138,7 @@ def test_figure_source_data_are_documented() -> None:
 
 def test_published_files_are_preserved_byte_for_byte() -> None:
     listed = {}
-    for line in (ROOT / "legacy" / "SHA256SUMS").read_text().splitlines():
+    for line in (ROOT / "legacy" / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split(maxsplit=1)
         listed[name.strip()] = digest
     assert set(listed) == {
@@ -158,7 +158,7 @@ def test_published_files_are_preserved_byte_for_byte() -> None:
 
 def test_reference_rasters_of_imagefusion_are_unchanged() -> None:
     folder = ROOT / "tests" / "fixtures" / "imagefusion"
-    for line in (folder / "SHA256SUMS").read_text().splitlines():
+    for line in (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split(maxsplit=1)
         assert sha256(folder / name.strip()) == digest, name
 
@@ -176,7 +176,7 @@ def test_relative_links_of_the_guides_resolve() -> None:
     ]
     broken = []
     for page in pages:
-        text = page.read_text()
+        text = page.read_text(encoding="utf-8")
         targets = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(
             r'(?:src|srcset|href)="([^"]+)"', text
         )

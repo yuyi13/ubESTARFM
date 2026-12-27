@@ -84,7 +84,9 @@ def main() -> None:
         "image": "400 x 400 pixels, window of 51 x 51 pixels",
         "results": results,
     }
-    (args.output_dir / "python_benchmark.json").write_text(json.dumps(report, indent=2) + "\n")
+    (args.output_dir / "python_benchmark.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
 
     lines = [
         "| Method | Threads | Training (s) | One date (s) | Three dates (s) | Model (MB) |",
@@ -96,7 +98,7 @@ def main() -> None:
             f"{row['one_date_seconds']:.2f} | {row['three_dates_seconds']:.2f} | "
             f"{row['model_megabytes']:.0f} |"
         )
-    (args.output_dir / "python_benchmark.md").write_text("\n".join(lines) + "\n")
+    (args.output_dir / "python_benchmark.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 

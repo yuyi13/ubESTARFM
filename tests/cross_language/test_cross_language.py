@@ -115,7 +115,9 @@ def test_ubestarfm_agrees_in_r_python_and_the_2023_release(r_results) -> None:
     assert_same(prediction, r_results / "ubestarfm_reloaded.tif")
     # The published image is stored in single precision.
     assert_same(prediction, ROOT / "tests" / "fixtures" / "legacy" / "fused_result.tif", 1e-4)
-    assert int((r_results / "model_size_bytes.txt").read_text().strip()) < 80 * 1024**2
+    assert (
+        int((r_results / "model_size_bytes.txt").read_text(encoding="utf-8").strip()) < 80 * 1024**2
+    )
 
 
 @pytest.mark.parametrize(

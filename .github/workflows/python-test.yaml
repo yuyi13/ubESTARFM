@@ -40,7 +40,16 @@ jobs:
 
       # The tests that need R are skipped here; the cross-language workflow runs them.
       - name: Unit, layout and tutorial tests
-        run: python -m pytest tests -v
+        shell: bash
+        run: python -m pytest tests -v 2>&1 | tee pytest.log
+
+      # An annotation can be read without opening the log of the job.
+      - name: Report the failed tests
+        if: failure()
+        shell: bash
+        run: |
+          report=$(grep -E "^(FAILED|ERROR) " pytest.log | head -n 30 | cut -c1-400 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=pytest::${report}"
 
       - name: Compile the analysis scripts
         if: runner.os == 'Linux'

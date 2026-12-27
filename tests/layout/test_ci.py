@@ -19,7 +19,7 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 
 
 def read(name: str) -> str:
-    return (WORKFLOWS / name).read_text()
+    return (WORKFLOWS / name).read_text(encoding="utf-8")
 
 
 def test_required_workflows_exist() -> None:
@@ -58,7 +58,7 @@ def test_wheel_workflow_checks_every_build() -> None:
     assert "pypa/cibuildwheel@" in text
     assert "python -m build --sdist" in text
     assert "tests/wheel_smoke.py" in text
-    project = (ROOT / "pyproject.toml").read_text()
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "[tool.cibuildwheel]" in project
     assert "tests/wheel_smoke.py" in project
 
