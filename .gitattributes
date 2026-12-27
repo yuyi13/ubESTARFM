@@ -1,0 +1,10 @@
+# The published files and the test fixtures are compared byte for byte, so
+# Git leaves their line endings as they are on every system.
+legacy/** -text
+tests/fixtures/** -text
+
+*.tif binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.pptx binary

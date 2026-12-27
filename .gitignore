@@ -1,24 +1,31 @@
-.Rcheck/
-*.Rcheck/
-*.tar.gz
+# Python
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+ubestarfm/_core*.so
+ubestarfm/_core*.pyd
+
+# R
 .Rhistory
 .Rproj.user/
 *.Rproj
-.pytest_cache/
-.ruff_cache/
-src/*.o
-src/*.so
-src/*.dll
-python/.venv/
-python/.pytest_cache/
-python/.ruff_cache/
-**/__pycache__/
-**/*.py[cod]
-python/build/
-python/dist/
-python/*.egg-info/
-examples/outputs/*
-!examples/outputs/README.md
+*.Rcheck/
+ubestarfm_*.tar.gz
+r/src/*.o
+r/src/*.so
+r/src/*.dll
+
+# Generated outputs
+tutorials/outputs/
 benchmarks/results/
+scripts/figures/outputs/
 *.rds
 *.npz
+
+# macOS
+.DS_Store

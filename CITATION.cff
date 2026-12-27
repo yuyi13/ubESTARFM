@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: "Please cite the journal article listed under preferred-citation, and give the version or commit of the software that you used."
+title: "ubESTARFM: unbiased spatiotemporal fusion of coarse and fine satellite images in Python and R"
+type: software
+authors:
+  - family-names: Yu
+    given-names: Yi
+    orcid: "https://orcid.org/0000-0002-1140-2713"
+repository-code: "https://github.com/yuyi13/ubESTARFM"
+url: "https://github.com/yuyi13/ubESTARFM"
+doi: "10.5281/zenodo.8017282"
+license: MIT
+keywords:
+  - spatiotemporal fusion
+  - STARFM
+  - ESTARFM
+  - ubESTARFM
+  - gap filling
+  - land surface temperature
+  - Landsat
+  - MODIS
+  - remote sensing
+preferred-citation:
+  type: article
+  title: "Generating daily 100 m resolution land surface temperature estimates continentally using an unbiased spatiotemporal fusion approach"
+  authors:
+    - family-names: Yu
+      given-names: Yi
+      orcid: "https://orcid.org/0000-0002-1140-2713"
+    - family-names: Renzullo
+      given-names: "Luigi J."
+      orcid: "https://orcid.org/0000-0003-3056-4109"
+    - family-names: McVicar
+      given-names: "Tim R."
+    - family-names: Malone
+      given-names: "Brendan P."
+      orcid: "https://orcid.org/0000-0002-0473-8518"
+    - family-names: Tian
+      given-names: Siyuan
+      orcid: "https://orcid.org/0000-0002-7688-0249"
+  journal: "Remote Sensing of Environment"
+  volume: 297
+  start: 113784
+  year: 2023
+  doi: "10.1016/j.rse.2023.113784"
+references:
+  - type: data
+    title: "Daily 100 m land surface temperature generated through MODIS-Landsat fusion for 12 OzFlux regions across Australia during 2013-2021"
+    authors:
+      - family-names: Yu
+        given-names: Yi
+      - family-names: Renzullo
+        given-names: Luigi
+      - family-names: McVicar
+        given-names: Tim
+      - family-names: Malone
+        given-names: Brendan
+      - family-names: Tian
+        given-names: Siyuan
+    publisher:
+      name: CSIRO
+    year: 2023
+    license: CC-BY-4.0
+    doi: "10.25919/rrpg-m948"
