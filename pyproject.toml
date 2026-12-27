@@ -10,7 +10,7 @@ readme = { file = "docs/pypi.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Yi Yu", email = "yi.yu1@sydney.edu.au" }]
+authors = [{ name = "Yi Yu", email = "yi.yu.phd@gmail.com" }]
 keywords = ["remote sensing", "spatiotemporal fusion", "STARFM", "ESTARFM", "ubESTARFM", "Landsat", "MODIS"]
 classifiers = [
   "Development Status :: 4 - Beta",

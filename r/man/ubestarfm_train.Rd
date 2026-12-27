@@ -47,6 +47,12 @@ Trains on one or two dates that have both a fine and a coarse image. The
 model then predicts the fine image of any date with a coarse image, see
 \code{\link[=ubestarfm_predict]{ubestarfm_predict()}}.
 }
+\details{
+The \code{"estarfm"} option reproduces the behaviour of the program that
+Xiaolin Zhu released (IDL, 27 July 2018,
+\url{https://xiaolinzhu.weebly.com/open-source-code.html}). The package holds
+no code of that program.
+}
 \examples{
 images <- ubestarfm_example_data()
 model <- ubestarfm_train(

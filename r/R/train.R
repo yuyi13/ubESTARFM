@@ -2,7 +2,7 @@
 # Objective: Train a fusion model of ubESTARFM, ESTARFM or STARFM on one or two dates.
 # Author: Yi Yu (with assistance from Claude)
 # Created: 2026-06-21
-# Last updated: 2026-12-27
+# Last updated: 2026-12-28
 # Inputs: A fine and a coarse raster or matrix of one or two training dates.
 # Outputs: Objects of class ubestarfm_model.
 # Usage: Internal package module; loaded through the ubestarfm namespace.
@@ -254,6 +254,12 @@ ubestarfm_train_arrays <- function(
 #'   methods.
 #' @param workers Number of threads.
 #' @param ... Options of the method, see [ubestarfm_options()].
+#'
+#' @details
+#' The `"estarfm"` option reproduces the behaviour of the program that
+#' Xiaolin Zhu released (IDL, 27 July 2018,
+#' <https://xiaolinzhu.weebly.com/open-source-code.html>). The package holds
+#' no code of that program.
 #'
 #' @return An object of class `ubestarfm_model`.
 #' @references
