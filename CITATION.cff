@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite the journal article listed under preferred-citation, and give the version or commit of the software that you used."
-title: "ubESTARFM: unbiased spatiotemporal fusion of coarse and fine satellite images in Python and R"
+title: "ubESTARFM: Spatiotemporal fusion with local bias correction in Python and R"
 type: software
 version: "3.0.0"
 date-released: "2026-12-28"
