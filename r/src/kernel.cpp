@@ -2,7 +2,7 @@
 // Objective: Bind the C++ kernel (src/ubestarfm) to R.
 // Author: Yi Yu (with assistance from Claude)
 // Created: 2026-12-27
-// Last updated: 2026-12-27
+// Last updated: 2026-12-28
 // Notes: The headers in src/ubestarfm are copies of cpp/include/ubestarfm at
 //   the root of the repository; r/sync_kernel.py keeps them current.
 //   Every image arrives as a vector in row-major order (as.vector(t(matrix)))
@@ -13,6 +13,7 @@
 #include <vector>
 
 #include <Rcpp.h>
+#include <R_ext/Rdynload.h>
 
 #include "ubestarfm/ubestarfm.hpp"
 
@@ -246,4 +247,13 @@ Rcpp::NumericVector ubestarfm_fill_savgol_cpp(
 // [[Rcpp::export]]
 std::string ubestarfm_kernel_version_cpp() {
   return ubestarfm::kKernelVersion;
+}
+
+// R finds the routines of this file through their registered symbols only
+// and never by name. The checks of the development version of R for CRAN ask
+// this of a package (Writing R Extensions, section Registering native
+// routines). Rcpp calls the function when R loads the package.
+// [[Rcpp::init]]
+void ubestarfm_force_symbols(DllInfo* dll) {
+  R_forceSymbols(dll, TRUE);
 }

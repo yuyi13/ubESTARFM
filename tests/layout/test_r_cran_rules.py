@@ -1,10 +1,10 @@
 """
 Script: test_r_cran_rules.py
-Objective: Check two rules of CRAN that R CMD check leaves open: two threads at most, and an example on every help page.
+Objective: Check rules of CRAN that R CMD check of the current R leaves open: threads, examples and registered symbols.
 Author: Yi Yu (with assistance from Claude)
 Created: 2026-12-28
 Last updated: 2026-12-28
-Inputs: The tests and the help pages of the R package.
+Inputs: The tests, the help pages and the compiled sources of the R package.
 Outputs: Pytest assertions.
 Usage: python -m pytest tests/layout/test_r_cran_rules.py -v
 Dependencies: Python standard library and pytest.
@@ -44,3 +44,17 @@ def test_every_help_page_has_an_example() -> None:
 
     without = [page.name for page in pages if "\\examples{" not in page.read_text(encoding="utf-8")]
     assert without == []
+
+
+def test_r_package_forces_registered_symbols() -> None:
+    # The development version of R asks for it; Rcpp 1.1.2 does not write the call itself,
+    # so the package has a function that Rcpp calls when R loads the package.
+    # A line that is commented out does not count: each call has to start its line.
+    glue = (PACKAGE / "src" / "kernel.cpp").read_text(encoding="utf-8")
+    assert "// [[Rcpp::init]]\nvoid ubestarfm_force_symbols(DllInfo* dll) {" in glue
+    assert re.search(r"^\s*R_forceSymbols\(dll, TRUE\);", glue, re.MULTILINE)
+
+    exports = (PACKAGE / "src" / "RcppExports.cpp").read_text(encoding="utf-8")
+    init = exports.split("RcppExport void R_init_ubestarfm(DllInfo *dll) {", 1)[1]
+    assert re.search(r"^\s*R_useDynamicSymbols\(dll, FALSE\);", init, re.MULTILINE)
+    assert re.search(r"^\s*ubestarfm_force_symbols\(dll\);", init, re.MULTILINE)

@@ -37,7 +37,7 @@ With both packages installed (`R CMD INSTALL r`), `python -m pytest tests -v` al
 
 ## Release a version
 
-1. Set the version in `pyproject.toml`, `ubestarfm/_version.py`, `r/DESCRIPTION` and, after a change to the kernel, `cpp/include/ubestarfm/common.hpp`. Give the version its date in `CHANGELOG.md`, and `version` and `date-released` in `CITATION.cff`.
+1. Set the version in `pyproject.toml`, `ubestarfm/_version.py`, `r/DESCRIPTION` and, after a change to the kernel, `cpp/include/ubestarfm/common.hpp`. Give the version its date in `CHANGELOG.md`, and `version` and `date-released` in `CITATION.cff`. A correction of the R package alone, such as one that CRAN asks for, raises the third number in `r/DESCRIPTION` only and gets its own entry in `CHANGELOG.md`. It gets no `v` tag, and the next release of both packages takes a third number above both.
 2. Render `README.pdf` with the version, and commit.
 3. When the workflows have passed, tag the commit `v<version>` and publish the release on GitHub.
 4. The workflow `Wheels` builds the source distribution and the wheels on Linux, macOS and Windows and checks each one with `tests/wheel_smoke.py`. Started by hand on the tag with the destination `pypi`, it publishes them to PyPI through trusted publishing. A version number on PyPI can be used once.

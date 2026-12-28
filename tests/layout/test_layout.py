@@ -3,7 +3,7 @@ Script: test_layout.py
 Objective: Check the layout of the repository, the copies in the R package and the published files.
 Author: Yi Yu (with assistance from Claude)
 Created: 2026-06-21
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 Inputs: The files of the repository and legacy/SHA256SUMS.
 Outputs: Pytest assertions.
 Usage: python -m pytest tests/layout -v
@@ -112,9 +112,15 @@ def test_versions_agree() -> None:
     assert version == module
     # Python marks a development version with .dev0 and R with .9000.
     release = version.split(".dev")[0]
-    assert description.split(".9000")[0] == release
     assert kernel == release
     assert version.endswith(".dev0") == description.endswith(".9000")
+    # A correction of the R package alone, such as one that CRAN asks for, raises
+    # its third number only: the first two stay those of the kernel.
+    r_numbers = [int(part) for part in description.split(".9000")[0].split(".")]
+    numbers = [int(part) for part in release.split(".")]
+    assert len(r_numbers) == len(numbers) == 3
+    assert r_numbers[:2] == numbers[:2]
+    assert r_numbers[2] >= numbers[2]
 
 
 def test_every_paper_figure_has_a_source() -> None:

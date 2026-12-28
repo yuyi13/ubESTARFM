@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1, R package only (28 December 2026)
+
+- The R package tells R to find its compiled routines through their registered symbols only (`R_forceSymbols`), which the development version of R asks of a package in its checks for CRAN. Results are unchanged. The Python package and the kernel stay at 3.0.0.
+
 ## 3.0.0 (28 December 2026)
 
 ### Methods
