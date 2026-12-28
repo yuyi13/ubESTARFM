@@ -70,15 +70,15 @@ Against 11,290 tower observations at 12 OzFlux sites across Australia, the artic
 
 ## Quick start
 
-Clone the repository and install the Python package:
+Install the Python package from [PyPI](https://pypi.org/project/ubestarfm/), and clone the repository for the tutorials, the tests and the figure scripts:
 
 ```bash
+python -m pip install ubestarfm
 git clone https://github.com/yuyi13/ubESTARFM.git
 cd ubESTARFM
-python -m pip install .
 ```
 
-Python 3.10 or later is required, with a compiler for C++17 (the Command Line Tools for Xcode on macOS, `build-essential` on Linux, the Build Tools for Visual Studio on Windows). The package brings 5 example images of LST around Yanco, New South Wales: Landsat and MODIS on 5 February and 8 March 2016, and MODIS on 18 February 2016.
+Python 3.10 or later is required. PyPI holds built packages for Python 3.10 to 3.15 on Linux, macOS and Windows, which need no compiler. In the clone, `python -m pip install .` builds the package from its source, with a compiler for C++17 (the Command Line Tools for Xcode on macOS, `build-essential` on Linux, the Build Tools for Visual Studio on Windows). The package brings 5 example images of LST around Yanco, New South Wales: Landsat and MODIS on 5 February and 8 March 2016, and MODIS on 18 February 2016.
 
 ```python
 import ubestarfm as ub

@@ -55,7 +55,7 @@ The `master` branch held a development version from June to December 2026. Code 
 | Development version | Version 3 |
 |---|---|
 | R package at the repository root, `remotes::install_github("yuyi13/ubESTARFM")` | R package in `r/`, `remotes::install_github("yuyi13/ubESTARFM", subdir = "r")` |
-| Python package in `python/`, `pip install ./python` | Python package at the root, `pip install .` |
+| Python package in `python/`, `pip install ./python` | Python package at the root: `pip install ubestarfm` from PyPI, or `pip install .` in a clone |
 | `method = "zero_bias"`, `"baseline"` | `method = "ubestarfm"`, with `bias_correction = FALSE` for the baseline |
 | `value_range` defaulted to 250–350 | `value_range` has no default |
 | `cache = "candidates"` | Removed |
