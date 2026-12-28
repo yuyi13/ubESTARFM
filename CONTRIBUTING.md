@@ -41,6 +41,7 @@ With both packages installed (`R CMD INSTALL r`), `python -m pytest tests -v` al
 2. Render `README.pdf` with the version, and commit.
 3. When the workflows have passed, tag the commit `v<version>` and publish the release on GitHub.
 4. The workflow `Wheels` builds the source distribution and the wheels on Linux, macOS and Windows and checks each one with `tests/wheel_smoke.py`. Started by hand on the tag with the destination `pypi`, it publishes them to PyPI through trusted publishing. A version number on PyPI can be used once.
+5. When GitHub does not start one of the build jobs, start the workflow by hand on the default branch with the destination and, under `from_run`, the id of an earlier complete run on the tag (the number in the address of its page). That run builds nothing: it takes the files of the earlier run, and `tests/release_files.py` accepts them only when they are complete and the earlier run built the commit of the tag.
 
 ## Conventions
 

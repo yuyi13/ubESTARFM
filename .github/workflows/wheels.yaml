@@ -5,6 +5,11 @@ name: Wheels
 # artifacts of the run. A run publishes only when it is started by hand with a
 # destination. The files then go to PyPI through trusted publishing, which
 # needs no stored password or token.
+#
+# A run that is started by hand with the id of an earlier run of this workflow
+# builds nothing. It takes the files of that run, checks that the run was
+# complete and built the commit of the tag of their version, and publishes
+# them. This serves when GitHub does not start one of the build jobs.
 
 on:
   workflow_dispatch:
@@ -14,6 +19,10 @@ on:
         type: choice
         options: ["no", "testpypi", "pypi"]
         default: "no"
+      from_run:
+        description: "Id of an earlier complete run on the tag: take its files and build nothing"
+        type: string
+        default: ""
   push:
     branches: ["master", "main"]
     tags: ["v*"]
@@ -41,6 +50,8 @@ permissions:
 jobs:
   sdist:
     name: Source distribution
+    # With the files of an earlier run, nothing is built.
+    if: github.event_name != 'workflow_dispatch' || inputs.from_run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -77,6 +88,7 @@ jobs:
 
   wheels:
     name: Wheels on ${{ matrix.os }}
+    if: github.event_name != 'workflow_dispatch' || inputs.from_run == ''
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -95,10 +107,61 @@ jobs:
           name: dist-wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
 
+  earlier:
+    name: Files of an earlier run
+    if: github.event_name == 'workflow_dispatch' && inputs.from_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      FROM_RUN: ${{ inputs.from_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Only a complete run of this workflow is read, before any of its files.
+      - name: Check the kind of the earlier run
+        run: |
+          if ! [[ "${FROM_RUN}" =~ ^[0-9]+$ ]]; then
+            echo "::error title=Earlier run::The id of a run consists of digits, as in the address of its page."
+            exit 1
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${FROM_RUN}" > "${RUNNER_TEMP}/run.json"
+          python3 tests/release_files.py run "${RUNNER_TEMP}/run.json"
+
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      # A release on PyPI is built from the tag that carries its version: the
+      # files have to be complete, and the run has to have built that commit.
+      - name: Check the files and the run against the tag
+        run: |
+          version=$(python3 tests/release_files.py version dist)
+          commit=$(gh api "repos/${GITHUB_REPOSITORY}/commits/v${version}" --jq .sha)
+          python3 tests/release_files.py run "${RUNNER_TEMP}/run.json" "${commit}"
+          count=$(ls dist | wc -l | tr -d ' ')
+          echo "::notice title=Files of run ${FROM_RUN}::Version ${version}, ${count} files, built from commit ${commit} of the tag v${version}."
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-earlier-run
+          path: dist/*
+
   publish-testpypi:
     name: Publish to TestPyPI
-    if: github.event_name == 'workflow_dispatch' && inputs.publish == 'testpypi'
-    needs: [sdist, wheels]
+    # The files come from the builds of this run or from an earlier run.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.publish == 'testpypi' &&
+      ((needs.sdist.result == 'success' && needs.wheels.result == 'success') || needs.earlier.result == 'success') }}
+    needs: [sdist, wheels, earlier]
     runs-on: ubuntu-latest
     environment: testpypi
     permissions:
@@ -116,8 +179,10 @@ jobs:
 
   publish-pypi:
     name: Publish to PyPI
-    if: github.event_name == 'workflow_dispatch' && inputs.publish == 'pypi'
-    needs: [sdist, wheels]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.publish == 'pypi' &&
+      ((needs.sdist.result == 'success' && needs.wheels.result == 'success') || needs.earlier.result == 'success') }}
+    needs: [sdist, wheels, earlier]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

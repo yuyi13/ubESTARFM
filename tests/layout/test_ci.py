@@ -85,3 +85,31 @@ def test_wheel_workflow_publishes_by_hand_and_without_a_stored_secret() -> None:
     assert publish_jobs.count("id-token: write") == 2
     assert "environment: pypi" in publish_jobs
     assert "secrets." not in text and "password" not in text.replace("stored password", "")
+
+
+def test_wheel_workflow_can_publish_the_checked_files_of_an_earlier_run() -> None:
+    text = read("wheels.yaml")
+    assert "      from_run:" in text
+    # With the id of an earlier run, the two build jobs are left out.
+    assert text.count("if: github.event_name != 'workflow_dispatch' || inputs.from_run == ''") == 2
+    earlier = text[text.index("  earlier:") : text.index("  publish-testpypi:")]
+    assert "if: github.event_name == 'workflow_dispatch' && inputs.from_run != ''" in earlier
+    assert "run-id: ${{ inputs.from_run }}" in earlier
+    # The kind of the run is checked before its files are fetched, and the files
+    # are taken over only after the check of the files and of the commit.
+    kind = earlier.index('python3 tests/release_files.py run "${RUNNER_TEMP}/run.json"\n')
+    fetch = earlier.index("actions/download-artifact@")
+    files = earlier.index("python3 tests/release_files.py version dist")
+    commit = earlier.index(
+        'python3 tests/release_files.py run "${RUNNER_TEMP}/run.json" "${commit}"'
+    )
+    assert kind < fetch < files < commit < earlier.index("actions/upload-artifact@")
+    # The job that reads another run cannot publish.
+    assert "actions: read" in earlier and "id-token" not in earlier
+    publish_jobs = text[text.index("  publish-testpypi:") :]
+    assert publish_jobs.count("needs: [sdist, wheels, earlier]") == 2
+    assert publish_jobs.count("needs.earlier.result == 'success'") == 2
+    assert (
+        publish_jobs.count("needs.sdist.result == 'success' && needs.wheels.result == 'success'")
+        == 2
+    )
