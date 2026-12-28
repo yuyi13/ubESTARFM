@@ -11,6 +11,7 @@
   <a href="https://doi.org/10.1016/j.rse.2023.113784"><img alt="Article: Remote Sensing of Environment 2023" src="https://img.shields.io/badge/article-RSE%202023-FF6C00"></a>
   <a href="https://doi.org/10.25919/rrpg-m948"><img alt="Data: CSIRO Data Access Portal" src="https://img.shields.io/badge/data-CSIRO%20DAP-00A9CE"></a>
   <a href="https://doi.org/10.5281/zenodo.8017282"><img alt="Code archive: Zenodo" src="https://img.shields.io/badge/code%20archive-Zenodo-1682D4"></a>
+  <a href="https://pypi.org/project/ubestarfm/"><img alt="Package: PyPI" src="https://img.shields.io/badge/package-PyPI-3775A9"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-yellow"></a>
 </p>
 
