@@ -53,6 +53,12 @@ def test_r_workflow_checks_the_package_in_its_folder_and_the_published_files() -
     # R CMD check ends without an error status on a warning; the workflow stops on one.
     assert "grep -E '^Status:' ubestarfm.Rcheck/00check.log" in text
     assert '""|*ERROR*|*WARNING*) exit 1' in text
+    # A note does not stop the run; an annotation shows it without a sign-in to the log.
+    assert text.index("- name: R CMD check") < text.index("- name: Report the notes of the check")
+    notes = text.split("- name: Report the notes of the check", 1)[1].split("\n      - name:", 1)[0]
+    assert "if: always()" in notes and "continue-on-error: true" in notes
+    assert "(NOTE|WARNING|ERROR|INFO)$" in notes
+    assert "::notice title=Notes of R CMD check::" in notes
     assert "sha256sum -c legacy/SHA256SUMS" in text
     assert '"legacy", "scripts", "tutorials", "benchmarks"' in text
 

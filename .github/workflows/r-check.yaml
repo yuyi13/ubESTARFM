@@ -69,6 +69,30 @@ jobs:
             ""|*ERROR*|*WARNING*) exit 1 ;;
           esac
 
+      # A note does not stop the run and would stay unseen in the log, which
+      # opens only after a sign-in. This step writes the version of R, the
+      # compiler, every item of the check that is not OK and the status into
+      # an annotation, which anyone can read. It cannot stop the run.
+      # GitHub keeps 4096 characters of an annotation: the lines take 3700 at
+      # most and the status follows. Text is handled as bytes, so that a line
+      # cut inside a character cannot stop a tool.
+      - name: Report the notes of the check
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          export LC_ALL=C
+          log=ubestarfm.Rcheck/00check.log
+          [ -f "${log}" ] || exit 0
+          report=$(tr -d '\r' < "${log}" | awk '
+            function out(s) { s = substr($0, 1, 300); if (size + length(s) < 3700) { size += length(s) + 1; print s } }
+            index($0, "* using R ") == 1 || index($0, "* used C++ compiler") == 1 { out(); next }
+            index($0, "* ") == 1 { keep = ($0 ~ /(NOTE|WARNING|ERROR|INFO)$/); if (keep) out(); next }
+            index($0, "Status:") == 1 { print substr($0, 1, 300); next }
+            keep && index($0, "Maintainer:") != 1 { out() }
+          ' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          printf '%s\n' "::notice title=Notes of R CMD check::${report}"
+
       # An annotation can be read without opening the log of the job.
       - name: Report the end of a failed check
         if: failure()
