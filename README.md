@@ -11,6 +11,9 @@
   <a href="https://doi.org/10.1016/j.rse.2023.113784"><img alt="Article: Remote Sensing of Environment 2023" src="https://img.shields.io/badge/article-RSE%202023-FF6C00"></a>
   <a href="https://doi.org/10.25919/rrpg-m948"><img alt="Data: CSIRO Data Access Portal" src="https://img.shields.io/badge/data-CSIRO%20DAP-00A9CE"></a>
   <a href="https://doi.org/10.5281/zenodo.8017282"><img alt="Code archive: Zenodo" src="https://img.shields.io/badge/code%20archive-Zenodo-1682D4"></a>
+  <br>
+  <a href="https://www.python.org/"><img alt="Python: 3.10 or newer" src="https://img.shields.io/badge/python-3.10%2B-3776AB"></a>
+  <a href="https://www.r-project.org/"><img alt="R: 4.3 or newer" src="https://img.shields.io/badge/R-4.3%2B-276DC3"></a>
   <a href="https://pypi.org/project/ubestarfm/"><img alt="Package: PyPI" src="https://img.shields.io/badge/package-PyPI-3775A9"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-yellow"></a>
 </p>
